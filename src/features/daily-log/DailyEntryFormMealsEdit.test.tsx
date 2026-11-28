@@ -192,6 +192,8 @@ describe('DailyEntryForm', () => {
           await user.click(screen.getByRole('radio', { name: 'Portion' }))
           expect(screen.getByLabelText('kcal')).toBeInTheDocument()
 
+          // #1131 — Save stays off until the dish has a name.
+          await user.type(screen.getByLabelText('Dish name'), 'Oatmeal')
           await user.type(screen.getByLabelText('kcal'), '450')
           await user.type(screen.getByLabelText('Protein'), '20')
           await user.click(screen.getByRole('button', { name: 'Save' }))
@@ -311,6 +313,7 @@ describe('DailyEntryForm', () => {
 
           await openAddItemFlow(user)
           await user.click(screen.getByRole('radio', { name: 'Portion' }))
+          await user.type(screen.getByLabelText('Dish name'), 'Oatmeal')
           await user.type(screen.getByLabelText('kcal'), '450')
           await user.type(screen.getByLabelText('Protein'), '30')
           await user.clear(screen.getByLabelText('Weight (g)'))
@@ -366,7 +369,9 @@ describe('DailyEntryForm', () => {
 
           await openAddItemFlow(user)
           await user.click(screen.getByRole('radio', { name: 'Portion' }))
+          await user.type(screen.getByLabelText('Dish name'), 'Oatmeal')
           await user.type(screen.getByLabelText('kcal'), '450')
+          await user.type(screen.getByLabelText('Protein'), '1')
           await user.click(screen.getByRole('button', { name: 'Save' }))
 
           // The sheet closes on save — reopen it (blank, freshly reset) to
