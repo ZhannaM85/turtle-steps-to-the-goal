@@ -56,7 +56,9 @@ test('logs a meal, then edits its calories via the pencil', async ({ page }) => 
   await page.getByRole('button', { name: '+ Add a meal' }).click()
   await page.getByRole('button', { name: 'More' }).click()
   await page.getByRole('menuitem', { name: 'Add food' }).click()
+  await page.getByRole('combobox', { name: 'Dish name' }).fill('Oatmeal')
   await page.getByLabel('kcal/100g').fill('300')
+  await page.getByRole('textbox', { name: 'Protein', exact: true }).fill('1')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByRole('button', { name: 'Done' }).click()
 
