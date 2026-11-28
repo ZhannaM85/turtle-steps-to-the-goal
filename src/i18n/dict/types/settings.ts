@@ -247,6 +247,10 @@ export interface SettingsDict {
     trackedFieldHintSleep: string
     trackedFieldHintBodyMeasurements: string
     trackedFieldHintBodyComposition: string
+    /** #1132 — optional “stop from this date” under a What-to-track row. */
+    trackingStopFromDateLabel: string
+    trackingStopFromDateUseSuggestion: (date: string) => string
+    trackingStopFromDateClear: string
     trackedFieldHintMorningNote: string
     trackedFieldHintSteps: string
     trackedFieldHintNote: string

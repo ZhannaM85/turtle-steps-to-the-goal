@@ -14,6 +14,7 @@ import {
   useTodaySectionsCollapseStore,
   DEFAULT_TODAY_SECTIONS,
   useTrackedFieldsStore,
+  useTrackingStopDateStore,
   useWaterTrackingStore,
 } from '@/stores'
 import { openAddMealAction } from './openAddMealAction'
@@ -153,6 +154,7 @@ beforeEach(async () => {
       Object.keys(state.tracked).map((key) => [key, true]),
     ) as typeof state.tracked,
   }))
+  useTrackingStopDateStore.setState({ stopDates: {} })
   // #201 made MealList's add row default collapsed for a past `date` —
   // freeze "now" to this file's own fixture "today" (2026-03-01) so it
   // keeps reading as today, matching the pre-#201 always-expanded

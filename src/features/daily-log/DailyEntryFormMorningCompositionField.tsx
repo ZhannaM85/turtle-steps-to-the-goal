@@ -1,4 +1,6 @@
+import { isTrackingActiveOn } from '@/domain/tracking/isTrackingActiveOn'
 import { formatExactNumber } from '@/i18n'
+import { useTrackingStopDateStore } from '@/stores/trackingStopDateStore'
 import { parseNumberInput } from '@/shared/lib/parseNumberInput'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
@@ -26,6 +28,15 @@ import { ZeppScreenshotFillControl } from './zeppScreenshot/ZeppScreenshotFillCo
 export function DailyEntryFormMorningCompositionField() {
   const state = useDailyEntryFormStateContext()
   const { t, locale } = state
+  const stopDates = useTrackingStopDateStore((store) => store.stopDates)
+  const bodyCompositionActive = isTrackingActiveOn(
+    'bodyComposition',
+    state.date,
+    {
+      enabled: state.trackedFields.bodyComposition,
+      stopDates,
+    },
+  )
   const comparison = state.entryComparisonBaselines
   // #515 — the collapsed Body composition row, in the same field order as
   // the edit grid. All five are peers (one smart-scale reading), so none is
@@ -109,7 +120,7 @@ export function DailyEntryFormMorningCompositionField() {
              * tape measure/caliper, but the same "occasional related numbers"
              * reasoning applies. #742: screenshot fill from Zepp Life in addition
              * to typing. */}
-            {state.trackedFields.bodyComposition &&
+            {bodyCompositionActive &&
               (state.isConfirmingDeleteBodyComposition ? (
                 <div className="flex flex-col gap-1.5">
                   <span className="text-sm font-medium">

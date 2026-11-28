@@ -53,6 +53,7 @@ export { useDashboardChartVisibilityStore } from './dashboardChartVisibilityStor
 export type { DashboardChartKey } from './dashboardChartVisibilityStore'
 export { useTrackedFieldsStore } from './trackedFieldsStore'
 export type { TrackedField } from './trackedFieldsStore'
+export { useTrackingStopDateStore } from './trackingStopDateStore'
 export { useSectionVisibilityStore } from './sectionVisibilityStore'
 export type { SectionKey } from './sectionVisibilityStore'
 export { useProfileStore } from './profileStore'

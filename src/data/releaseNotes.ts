@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1103,
+    issue: 1132,
+    date: '2026-11-28T18:08:00.000Z',
+    en: 'You can stop body composition from a chosen date, and earlier days still show what you already logged.',
+    ru: 'Состав тела можно прекратить отслеживать с выбранной даты, а более ранние дни по-прежнему показывают уже сохранённые данные.',
+  },
+  {
     version: 1102,
     issue: 1131,
     date: '2026-11-27T18:40:05.000Z',

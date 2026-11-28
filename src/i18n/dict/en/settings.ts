@@ -207,6 +207,9 @@ export const settings: SettingsDict = {
       'Waist, hip, and body fat on Day. Entered by hand.',
     trackedFieldHintBodyComposition:
       'Muscle, visceral fat, body water, and bone mass on Day. Type them in, fill from a Zepp screenshot, or import a Zepp Life file.',
+    trackingStopFromDateLabel: 'Stop tracking from this date',
+    trackingStopFromDateUseSuggestion: (date) => `Stop from ${date}`,
+    trackingStopFromDateClear: 'Clear stop date',
     trackedFieldHintMorningNote: 'A short morning text field on Day.',
     trackedFieldHintSteps:
       'Step count on Day. Type it in or sync with Health Connect.',

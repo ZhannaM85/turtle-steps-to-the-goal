@@ -26,6 +26,12 @@ export const settingsPreferencesSchema = z
         magnesium: z.boolean().optional(),
       })
       .optional(),
+    trackingStopDates: z
+      .record(
+        z.string().min(1),
+        z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      )
+      .optional(),
     trackedFields: z
       .object({
         sleep: z.boolean().optional(),

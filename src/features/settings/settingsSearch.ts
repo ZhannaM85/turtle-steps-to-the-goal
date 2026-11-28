@@ -177,7 +177,12 @@ function trackedRowLabels(id: string, dict: Dictionary): string[] {
     case 'bodyMeasurements':
       return [day.bodyMeasurementsLabel, s.trackedFieldHintBodyMeasurements]
     case 'bodyComposition':
-      return [day.bodyCompositionLabel, s.trackedFieldHintBodyComposition]
+      return [
+        day.bodyCompositionLabel,
+        s.trackedFieldHintBodyComposition,
+        s.trackingStopFromDateLabel,
+        s.trackingStopFromDateClear,
+      ]
     case 'morningNote':
       return [day.morningNoteLabel, s.trackedFieldHintMorningNote]
     case 'steps':

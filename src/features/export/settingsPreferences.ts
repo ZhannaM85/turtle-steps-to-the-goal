@@ -9,6 +9,7 @@ import {
   useMicronutrientTrackingStore,
   useProfileStore,
   useTrackedFieldsStore,
+  useTrackingStopDateStore,
   useTrendChartSeriesStore,
   useUnitStore,
   useWeekStartStore,
@@ -38,6 +39,9 @@ export function collectSettingsPreferences(): ExportSettingsPreferences {
     },
     trackedFields: {
       ...useTrackedFieldsStore.getState().tracked,
+    },
+    trackingStopDates: {
+      ...useTrackingStopDateStore.getState().stopDates,
     },
     dailyReminder: useDailyReminderStore.getState().enabled,
     dailyReminderTime: useDailyReminderStore.getState().reminderTime,
@@ -99,6 +103,11 @@ export function applySettingsPreferences(
     useTrackedFieldsStore.setState((state) => ({
       tracked: { ...state.tracked, ...settings.trackedFields },
     }))
+  }
+  if (settings.trackingStopDates) {
+    useTrackingStopDateStore.setState({
+      stopDates: { ...settings.trackingStopDates },
+    })
   }
   if (settings.dailyReminder !== undefined) {
     useDailyReminderStore.setState({ enabled: settings.dailyReminder })

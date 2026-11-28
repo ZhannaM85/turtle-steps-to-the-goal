@@ -209,6 +209,9 @@ export const settings: SettingsDict = {
       'Талия, бёдра и процент жира на экране «День». Вводятся вручную.',
     trackedFieldHintBodyComposition:
       'Мышцы, висцеральный жир, вода и костная масса на экране «День». Вручную, со скриншота Zepp или из файла экспорта Zepp Life.',
+    trackingStopFromDateLabel: 'Прекратить отслеживание с этой даты',
+    trackingStopFromDateUseSuggestion: (date) => `Прекратить с ${date}`,
+    trackingStopFromDateClear: 'Убрать дату остановки',
     trackedFieldHintMorningNote:
       'Короткое утреннее текстовое поле на экране «День».',
     trackedFieldHintSteps:

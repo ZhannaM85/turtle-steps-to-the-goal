@@ -1,4 +1,5 @@
 import { useTrackedFieldsStore } from "@/stores/trackedFieldsStore"
+import { useTrackingStopDateStore } from "@/stores/trackingStopDateStore"
 import { useWhyDoingThisStore } from "@/stores/whyDoingThisStore"
 import { useExemplaryDayStore } from "@/stores/exemplaryDayStore"
 import { describe, expect, it } from 'vitest'
@@ -20,6 +21,38 @@ it("round-trips optional meal toggles including false (#1071)", () => {
   expect(collectSettingsPreferences().trackedFields).toMatchObject({ mealNotes: true, mealReactions: false })
   applySettingsPreferences({ trackedFields: { mealNotes: false, mealReactions: true } })
   expect(useTrackedFieldsStore.getState().tracked).toMatchObject({ mealNotes: false, mealReactions: true })
+})
+
+describe('tracking stop dates (#1132)', () => {
+  it('round-trips a per-item stop date and leaves it alone when omitted', () => {
+    useTrackingStopDateStore.setState({
+      stopDates: { bodyComposition: '2026-04-02', sleep: '2026-05-01' },
+    })
+    expect(collectSettingsPreferences().trackingStopDates).toEqual({
+      bodyComposition: '2026-04-02',
+      sleep: '2026-05-01',
+    })
+
+    useTrackingStopDateStore.setState({ stopDates: { sleep: '2026-01-01' } })
+    applySettingsPreferences(settingsPreferencesSchema.parse({ unit: 'kg' }))
+    expect(useTrackingStopDateStore.getState().stopDates).toEqual({
+      sleep: '2026-01-01',
+    })
+
+    applySettingsPreferences(
+      settingsPreferencesSchema.parse({
+        trackingStopDates: { bodyComposition: '2026-06-15' },
+      }),
+    )
+    expect(useTrackingStopDateStore.getState().stopDates).toEqual({
+      bodyComposition: '2026-06-15',
+    })
+
+    applySettingsPreferences(
+      settingsPreferencesSchema.parse({ trackingStopDates: {} }),
+    )
+    expect(useTrackingStopDateStore.getState().stopDates).toEqual({})
+  })
 })
 
 describe('portable Day toggles (#861)', () => {

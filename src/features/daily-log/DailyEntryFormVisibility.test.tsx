@@ -6,9 +6,10 @@ import userEvent from '@testing-library/user-event'
 import {
   useDigestionTrackingStore,
   useTrackedFieldsStore,
+  useTrackingStopDateStore,
 } from '@/stores'
 import { DailyEntryForm } from './DailyEntryForm'
-import { render } from './dailyEntryFormTestUtils'
+import { expectBodyCompositionValues, now, render } from './dailyEntryFormTestUtils'
 
 describe('DailyEntryForm', () => {
   describe('optional field visibility (#237)', () => {
@@ -144,6 +145,59 @@ describe('DailyEntryForm', () => {
       )
 
       expect(screen.getByText('Body composition')).toBeInTheDocument()
+    })
+
+    it('keeps saved body composition on days before the stop date (#1132)', () => {
+      useTrackedFieldsStore.setState((state) => ({
+        tracked: { ...state.tracked, bodyComposition: false },
+      }))
+      useTrackingStopDateStore.setState({
+        stopDates: { bodyComposition: '2026-03-10' },
+      })
+      render(
+        <DailyEntryForm
+          date="2026-03-01"
+          existingEntry={{
+            id: 'e1',
+            date: '2026-03-01',
+            muscleMassKg: 37.61,
+            visceralFatRating: 5,
+            bodyWaterPercent: 48,
+            boneMassKg: 2.33,
+            bodyFatPercent: 32.7,
+            createdAt: now,
+            updatedAt: now,
+          }}
+          onSave={vi.fn()}
+        />,
+      )
+
+      expectBodyCompositionValues([
+        '37.61kg',
+        '5',
+        '48%',
+        '2.33kg',
+        '32.7%',
+      ])
+    })
+
+    it('hides body composition on and after the stop date (#1132)', () => {
+      useTrackedFieldsStore.setState((state) => ({
+        tracked: { ...state.tracked, bodyComposition: true },
+      }))
+      useTrackingStopDateStore.setState({
+        stopDates: { bodyComposition: '2026-03-10' },
+      })
+      const { unmount } = render(
+        <DailyEntryForm date="2026-03-10" existingEntry={null} onSave={vi.fn()} />,
+      )
+      expect(screen.queryByText('Body composition')).not.toBeInTheDocument()
+      unmount()
+
+      render(
+        <DailyEntryForm date="2026-03-11" existingEntry={null} onSave={vi.fn()} />,
+      )
+      expect(screen.queryByText('Body composition')).not.toBeInTheDocument()
     })
 
     it('hides Body composition once its Settings toggle is turned off', () => {
