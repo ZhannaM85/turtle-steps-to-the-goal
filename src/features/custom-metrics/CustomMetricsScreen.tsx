@@ -3,10 +3,13 @@ import { Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 import { metricRefLabel } from '@/shared/lib/metricRefLabel'
+import { customMetricTrackingId } from '@/domain/tracking/isTrackingActiveOn'
 import {
   useCustomCorrelationStore,
   useCustomMetricStore,
+  useTrackingStopDateStore,
 } from '@/stores'
+import { TrackingStopDateControl } from '@/features/settings/TrackingStopDateControl'
 import { ConfirmDeleteEntryBar } from '@/features/daily-log/ConfirmDeleteEntryBar'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
@@ -66,6 +69,9 @@ export function CustomMetricsScreen() {
   async function handleDeleteMetric(id: string) {
     await deleteCorrelationsReferencingMetric(id)
     await deleteMetricAction(id)
+    useTrackingStopDateStore
+      .getState()
+      .setStopDate(customMetricTrackingId(id), null)
   }
 
   return (
@@ -131,6 +137,9 @@ export function CustomMetricsScreen() {
                   <Trash2 aria-hidden="true" />
                 </Button>
                 </div>
+                <TrackingStopDateControl
+                  itemId={customMetricTrackingId(metric.id)}
+                />
               </li>
             ))}
           </ul>

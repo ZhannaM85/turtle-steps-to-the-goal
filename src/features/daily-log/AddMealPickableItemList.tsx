@@ -5,7 +5,7 @@ import { recipePerServing } from '@/domain/recipe'
 import { formatNumber, useLocale, useTranslation } from '@/i18n'
 import { macrosSummaryTextCompact } from '@/shared/lib/macroDisplay'
 import { cn } from '@/shared/lib/utils'
-import { useLdlImpactStore } from '@/stores'
+import { useLdlImpactActive } from './useTrackingActiveOn'
 import { Button } from '@/shared/ui/button'
 import { itemKey, type PickableItem } from './addMealDialogHelpers'
 import type {
@@ -41,7 +41,7 @@ export function AddMealPickableItemList({
   const [pending, setPending] = useState<PickableItem | null>(null)
   const [pendingMode, setPendingMode] = useState<MealSearchDeleteMode>('none')
   const [blocked, setBlocked] = useState(false)
-  const ldlImpactEnabled = useLdlImpactStore((state) => state.enabled)
+  const ldlImpactEnabled = useLdlImpactActive()
 
   function requestDelete(item: PickableItem) {
     const mode = deleteMode?.(item) ?? 'none'

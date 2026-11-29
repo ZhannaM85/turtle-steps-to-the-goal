@@ -9,7 +9,7 @@ import { Textarea } from '@/shared/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { CholesterolImpactFields } from './CholesterolImpactFields'
 import { EmotionPicker } from './EmotionPicker'
-import { useTrackedFieldsStore } from '@/stores'
+import { useTrackedActive } from './useTrackingActiveOn'
 import { MealItemFormSection } from './MealItemFormSection'
 import { MealItemHomemadeCheckbox } from './MealItemHomemadeCheckbox'
 import { MealItemNumberField } from './MealItemNumberField'
@@ -123,7 +123,7 @@ export function MealItemEditorSections({
 }) {
   const t = useTranslation()
   const locale = useLocale()
-  const reactionsEnabled = useTrackedFieldsStore((state) => state.tracked.mealReactions)
+  const reactionsEnabled = useTrackedActive('mealReactions')
 
   return (
     <>

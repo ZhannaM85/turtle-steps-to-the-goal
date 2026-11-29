@@ -131,6 +131,16 @@ _Add food allows save with an empty title and empty macros; title must be requir
 
 ---
 
+## Tier 203 — Stop tracking from a date (2026-11-29)
+
+_Any other optional Day tracking item can stop from a chosen date, using the same stop-date map as body composition. Earlier days stay editable. History, Overview, charts, and averages are not filtered by the date._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1133](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1133) | 🔍 Pending validation | Settings: stop any tracking item from a chosen date (keep past data) | Reuses `trackingStopDates`, `isTrackingActiveOn`, and `TrackingStopDateControl`. Day entry fields hide on/after that date. Custom metrics use one key each, `customMetric:<id>`. Cycle stays on History only, so it has no stop date. |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._

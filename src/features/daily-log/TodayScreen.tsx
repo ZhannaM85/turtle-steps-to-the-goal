@@ -254,7 +254,7 @@ export function TodayScreen() {
         displayUnit={stats.displayUnit}
         toDisplay={stats.toDisplay}
       />
-      <WhyDoingThisSection />
+      <WhyDoingThisSection date={date} />
       {entryStatus === 'loading' || entryStatus === 'idle' ? (
         <p
           className="text-sm text-muted-foreground"

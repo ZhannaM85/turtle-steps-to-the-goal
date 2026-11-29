@@ -23,7 +23,7 @@ import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
 import { EmotionPicker } from './EmotionPicker'
-import { useTrackedFieldsStore } from '@/stores'
+import { useTrackedActive } from './useTrackingActiveOn'
 
 export interface PickedFoodValues {
   amountKcal: number
@@ -137,7 +137,7 @@ export function FoodPickerDialog({
   dailyCalorieTargetKcal,
 }: FoodPickerDialogProps) {
   const t = useTranslation()
-  const reactionsEnabled = useTrackedFieldsStore((state) => state.tracked.mealReactions)
+  const reactionsEnabled = useTrackedActive('mealReactions')
   const locale = useLocale()
   const [search, setSearch] = useState('')
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set())

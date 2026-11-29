@@ -2,7 +2,7 @@ import { formatExactNumber } from '@/i18n'
 import { parseNumberInput } from '@/shared/lib/parseNumberInput'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
-import { useAverageWeightStore } from '@/stores'
+import { useAverageWeightActive } from './useTrackingActiveOn'
 import {
   EntryFieldComparisonInfo,
   EntryFieldComparisonLive,
@@ -22,7 +22,7 @@ export function DailyEntryFormMorningWeightField() {
   const state = useDailyEntryFormStateContext()
   const { t, locale } = state
   const comparison = state.entryComparisonBaselines
-  const averageWeightEnabled = useAverageWeightStore((store) => store.enabled)
+  const averageWeightEnabled = useAverageWeightActive()
   const allEntries = useAllDailyEntries(state.weightKg)
 
   return (

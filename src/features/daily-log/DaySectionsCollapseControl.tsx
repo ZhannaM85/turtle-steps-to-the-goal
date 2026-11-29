@@ -1,9 +1,14 @@
 import { nextMorningWeight } from '@/domain/dailyEntry'
+import {
+  customMetricTrackingId,
+  isTrackingActiveOn,
+} from '@/domain/tracking/isTrackingActiveOn'
 import { useNextDayEntry } from '@/shared/hooks'
 import {
   anyTodaySectionExpanded,
   useCustomMetricStore,
   useTodaySectionsCollapseStore,
+  useTrackingStopDateStore,
   type TodaySectionKey,
 } from '@/stores'
 import { useDailyEntryFormStateContext } from './useDailyEntryFormStateContext'
@@ -24,7 +29,14 @@ export function DaySectionsCollapseControl() {
   const sections = useTodaySectionsCollapseStore((s) => s.sections)
   const collapseAll = useTodaySectionsCollapseStore((s) => s.collapseAll)
   const expandAll = useTodaySectionsCollapseStore((s) => s.expandAll)
-  const hasCustomMetrics = useCustomMetricStore((s) => s.metrics.length > 0)
+  const metrics = useCustomMetricStore((s) => s.metrics)
+  const stopDates = useTrackingStopDateStore((s) => s.stopDates)
+  const hasCustomMetrics = metrics.some((metric) =>
+    isTrackingActiveOn(customMetricTrackingId(metric.id), state.date, {
+      enabled: true,
+      stopDates,
+    }),
+  )
   const nextDayEntry = useNextDayEntry(state.date)
 
   const activeKeys: TodaySectionKey[] = [

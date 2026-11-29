@@ -8,6 +8,10 @@ import {
   totalFat,
   totalProtein,
 } from '@/domain/dailyEntry'
+import {
+  isTrackingActiveOn,
+  trackingActiveFlags,
+} from '@/domain/tracking/isTrackingActiveOn'
 import { useLocale, useTranslation, formatNumber } from '@/i18n'
 import { usePreviousDayEntry, useEntryFieldComparisonBaselines } from '@/shared/hooks'
 import {
@@ -21,6 +25,7 @@ import {
   useGoalStore,
   useProfileStore,
   useTrackedFieldsStore,
+  useTrackingStopDateStore,
   useWaterTrackingStore,
 } from '@/stores'
 import { entryToFormValues, formValuesToEntry } from './dailyEntryFormMapping'
@@ -83,14 +88,27 @@ export function useDailyEntryFormState({
     nightEatingReason: initialValues.nightEatingReason,
     nightEatingNoWhatHelped: initialValues.nightEatingNoWhatHelped,
   })
-  const digestionTrackingEnabled = useDigestionTrackingStore(
-    (state) => state.enabled,
+  const stopDates = useTrackingStopDateStore((state) => state.stopDates)
+  const digestionOn = useDigestionTrackingStore((state) => state.enabled)
+  const alcoholOn = useAlcoholTrackingStore((state) => state.enabled)
+  const waterOn = useWaterTrackingStore((state) => state.enabled)
+  const rawTrackedFields = useTrackedFieldsStore((state) => state.tracked)
+  const digestionTrackingEnabled = isTrackingActiveOn('constipation', date, {
+    enabled: digestionOn,
+    stopDates,
+  })
+  const alcoholTrackingEnabled = isTrackingActiveOn('alcohol', date, {
+    enabled: alcoholOn,
+    stopDates,
+  })
+  const waterTrackingEnabled = isTrackingActiveOn('water', date, {
+    enabled: waterOn,
+    stopDates,
+  })
+  const trackedFields = useMemo(
+    () => trackingActiveFlags(rawTrackedFields, date, stopDates),
+    [rawTrackedFields, date, stopDates],
   )
-  const alcoholTrackingEnabled = useAlcoholTrackingStore(
-    (state) => state.enabled,
-  )
-  const waterTrackingEnabled = useWaterTrackingStore((state) => state.enabled)
-  const trackedFields = useTrackedFieldsStore((state) => state.tracked)
   const sex = useProfileStore((state) => state.sex)
   const dailyCalorieTargetKcal = useGoalStore(
     (state) => state.goal?.dailyCalorieTargetKcal,

@@ -29,13 +29,12 @@ import { SectionAccordion } from '@/shared/ui/section-accordion'
 import { StatCard } from '@/shared/ui/stat-card'
 import {
   DEFAULT_TODAY_CARD_ORDER,
-  useMicronutrientTrackingStore,
   useTodayCardOrderStore,
   useTodaySectionsCollapseStore,
-  useTrackedFieldsStore,
   type TodayCardKey,
 } from '@/stores'
 import { DayPinFrame, DaySectionPinButton } from './DaySectionPin'
+import { useDayMicronutrients, useDayTrackedFields } from './useTrackingActiveOn'
 import { TodaySortableCard } from './TodaySortableCard'
 import type { TodayDayStats } from './useTodayDayStats'
 import { useTodaySectionChrome } from './useTodaySectionChrome'
@@ -51,8 +50,8 @@ export function TodayStatsSection({
   const { locale, displayUnit } = stats
   const { sectionVisible, sectionTitle, statCardAction } =
     useTodaySectionChrome()
-  const micronutrients = useMicronutrientTrackingStore((state) => state.tracked)
-  const trackedFields = useTrackedFieldsStore((state) => state.tracked)
+  const micronutrients = useDayMicronutrients()
+  const trackedFields = useDayTrackedFields()
   const cardOrder = useTodayCardOrderStore((state) => state.order)
   const setCardOrder = useTodayCardOrderStore((state) => state.setOrder)
   const resetCardOrder = useTodayCardOrderStore((state) => state.resetOrder)

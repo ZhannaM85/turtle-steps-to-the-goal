@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import type { CustomMetric } from '@/domain/customMetric'
+import {
+  customMetricTrackingId,
+  isTrackingActiveOn,
+} from '@/domain/tracking/isTrackingActiveOn'
 import { useTranslation } from '@/i18n'
 import { isBlankSaveValue } from '@/shared/lib/isBlankSaveValue'
 import {
   useCustomMetricNoteDismissalStore,
   useCustomMetricStore,
   useTodaySectionsCollapseStore,
+  useTrackingStopDateStore,
 } from '@/stores'
 import { DayPinFrame, DaySectionPinButton } from '@/features/daily-log/DaySectionPin'
 import { Button } from '@/shared/ui/button'
@@ -314,13 +319,22 @@ export function CustomMetricLogSection({ date }: { date: string }) {
   )
   const setCollapsed = useTodaySectionsCollapseStore((s) => s.setCollapsed)
 
+  const stopDates = useTrackingStopDateStore((state) => state.stopDates)
+
   useEffect(() => {
     loadMetrics()
   }, [loadMetrics])
 
-  if (metrics.length === 0) return null
+  const visibleMetrics = metrics.filter((metric) =>
+    isTrackingActiveOn(customMetricTrackingId(metric.id), date, {
+      enabled: true,
+      stopDates,
+    }),
+  )
 
-  const loggedCount = metrics.filter((metric) =>
+  if (visibleMetrics.length === 0) return null
+
+  const loggedCount = visibleMetrics.filter((metric) =>
     entries.some(
       (e) =>
         e.metricId === metric.id && e.date === date && e.value !== undefined,
@@ -351,7 +365,7 @@ export function CustomMetricLogSection({ date }: { date: string }) {
                 <span className="text-xs font-normal text-muted-foreground">
                   {t.customMetrics.logValuesCollapsedSummary(
                     loggedCount,
-                    metrics.length,
+                    visibleMetrics.length,
                   )}
                 </span>
               )}
@@ -363,7 +377,7 @@ export function CustomMetricLogSection({ date }: { date: string }) {
         </div>
         <CollapsibleContent>
           <div className="flex flex-col gap-2 pt-3">
-            {metrics.map((metric) => {
+            {visibleMetrics.map((metric) => {
               const entry = entries.find(
                 (e) => e.metricId === metric.id && e.date === date,
               )

@@ -6,10 +6,10 @@ import {
 } from '@/domain/tracking/isTrackingActiveOn'
 
 /**
- * Optional “stop tracking from this date” per What-to-track item (#1132).
- * Sits beside the on/off flags. Empty means no cutoff. Only body
- * composition writes a date for now; the map is keyed by item id so other
- * rows can reuse it (#1133).
+ * Optional “stop tracking from this date” per What-to-track item
+ * (#1132, #1133). Sits beside the on/off flags. Empty means no cutoff.
+ * Keys are the Settings row ids (`sleep`, `water`, `ldlImpact`, …) and
+ * `customMetric:<id>` for each custom metric.
  */
 interface TrackingStopDateState {
   stopDates: Record<string, string>

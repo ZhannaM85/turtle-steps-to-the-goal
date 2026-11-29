@@ -35,7 +35,7 @@ import { defaultMealLabel, editableMealLabel, suggestedMealLabelForTime, sortCal
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { NoticeBar } from '@/shared/ui/notice-bar'
-import { useCopyYesterdayMealsStore, useMealItemStore, useMealSlotDefaultTimesStore, useMealKcalVsYesterdayStore, useSinceLastMealTimerStore } from '@/stores'
+import { useMealItemStore, useMealSlotDefaultTimesStore, useSinceLastMealTimerStore } from '@/stores'
 import { AddMealDialog } from './AddMealDialog'
 import { CopyDayMealsDialog } from './CopyDayMealsDialog'
 import { SinceLastMealTimer } from './SinceLastMealTimer'
@@ -45,6 +45,10 @@ import {
   replaceSelectedItemsInEntry,
 } from './replaceMealSelectionWithRecipe'
 import { useMealKcalVsLastSameMeal } from './useMealKcalVsLastSameMeal'
+import {
+  useCopyYesterdayMealsActive,
+  useMealKcalVsYesterdayActive,
+} from './useTrackingActiveOn'
 
 // #600 — how long the undo toast stays up after a meal delete, within the
 // 8-10s window the issue asked for.
@@ -147,12 +151,8 @@ export function MealList({
   const mealSlotTimes = useMealSlotDefaultTimesStore((state) => state.times)
   // #692 — opt-in; off by default so the full-width control doesn't
   // dominate empty days for people who rarely use it.
-  const copyYesterdayMealsEnabled = useCopyYesterdayMealsStore(
-    (state) => state.enabled,
-  )
-  const mealKcalVsYesterdayEnabled = useMealKcalVsYesterdayStore(
-    (state) => state.enabled,
-  )
+  const copyYesterdayMealsEnabled = useCopyYesterdayMealsActive()
+  const mealKcalVsYesterdayEnabled = useMealKcalVsYesterdayActive()
   // #791 — opt-in; off by default. Isolated child ticks seconds so this
   // list does not re-render every second.
   const sinceLastMealTimerEnabled = useSinceLastMealTimerStore(

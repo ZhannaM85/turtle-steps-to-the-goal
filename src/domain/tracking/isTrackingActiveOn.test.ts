@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  customMetricTrackingId,
   isTrackingActiveOn,
   suggestedTrackingStopDate,
+  trackingActiveFlags,
 } from './isTrackingActiveOn'
 
 const day = '2026-03-10'
@@ -72,6 +74,24 @@ describe('isTrackingActiveOn (#1132)', () => {
         stopDates: { bodyComposition: '' },
       }),
     ).toBe(false)
+  })
+})
+
+describe('trackingActiveFlags (#1133)', () => {
+  it('keeps each item on its own stop date, including one custom metric', () => {
+    const flags = trackingActiveFlags(
+      { sleep: true, water: false, [customMetricTrackingId('m1')]: true },
+      '2026-03-10',
+      {
+        sleep: '2026-03-10',
+        water: '2026-04-01',
+        [customMetricTrackingId('m1')]: '2026-03-01',
+      },
+    )
+    expect(customMetricTrackingId('m1')).toBe('customMetric:m1')
+    expect(flags.sleep).toBe(false)
+    expect(flags.water).toBe(true)
+    expect(flags[customMetricTrackingId('m1')]).toBe(false)
   })
 })
 

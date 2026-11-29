@@ -35,10 +35,10 @@ import { CholesterolImpactIndicator } from './CholesterolImpactIndicator'
 import { ConfirmDeleteEntryBar } from './ConfirmDeleteEntryBar'
 import {
   useEatingReasonTrackingStore,
-  useLdlImpactStore,
   useMealSlotDefaultTimesStore,
   useNutritionFactsStore,
 } from '@/stores'
+import { useLdlImpactActive } from './useTrackingActiveOn'
 
 /** #764 — Day-card dots for why this meal happened. */
 const EATING_REASON_DOT_CLASS: Record<EatingReason, string> = {
@@ -131,7 +131,7 @@ export function MealListItem({
   )
   const eatingReasons = mealEatingReasons(entry)
   const nutritionFactsEnabled = useNutritionFactsStore((state) => state.enabled)
-  const ldlImpactEnabled = useLdlImpactStore((state) => state.enabled)
+  const ldlImpactEnabled = useLdlImpactActive()
   const mealNutritionFacts = nutritionFactsEnabled
     ? evaluateMealNutritionFacts({
         proteinG: calorieEntryProtein(entry) ?? 0,

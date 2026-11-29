@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { CholesterolImpact } from '@/domain/cholesterol'
 import { useLocaleStore, useTranslation, type Locale } from '@/i18n'
-import { useLdlImpactStore, useNutritionFactsStore } from '@/stores'
+import { useLdlImpactStore, useNutritionFactsStore, useTrackingStopDateStore } from '@/stores'
 import { CholesterolImpactIndicator } from './CholesterolImpactIndicator'
 import { MealListItem } from './MealListItem'
 
@@ -73,6 +73,25 @@ beforeEach(() => {
 })
 
 describe('CholesterolImpactIndicator (#1008)', () => {
+  it('keeps a saved label when a stop date is set outside the Day form (#1133)', () => {
+    useLdlImpactStore.setState({ enabled: true })
+    useTrackingStopDateStore.setState({
+      stopDates: { ldlImpact: '2026-09-01' },
+    })
+    render(
+      <ul>
+        <HistoricalRow
+          impact="beneficial"
+          reason="Legumes add fiber."
+          name="Beans"
+        />
+      </ul>,
+    )
+    expect(
+      screen.getByRole('button', { name: 'LDL impact: Helps' }),
+    ).toBeInTheDocument()
+  })
+
   it('renders all six labels and reveals the reason', async () => {
     const user = userEvent.setup()
     render(

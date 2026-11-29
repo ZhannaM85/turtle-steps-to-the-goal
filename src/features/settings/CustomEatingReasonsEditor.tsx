@@ -8,13 +8,14 @@ import {
 } from '@/domain/dailyEntry'
 import { IndexedDbDailyEntryRepository } from '@/infrastructure/persistence/indexeddb/dailyEntryRepository'
 import { getDictionary, useTranslation, type Locale } from '@/i18n'
-import { useEatingReasonTrackingStore } from '@/stores'
+import { useEatingReasonTrackingStore, useTrackingStopDateStore } from '@/stores'
 import { eatingReasonDisplayLabel } from '@/shared/lib/eatingReasonDisplay'
 import { ConfirmDeleteEntryBar } from '@/features/daily-log/ConfirmDeleteEntryBar'
 import { Button } from '@/shared/ui/button'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { TrackedFieldToggleRow } from './TrackedFieldToggleRow'
+import { TrackingStopDateControl } from './TrackingStopDateControl'
 
 const ALL_LOCALES: Locale[] = ['en', 'ru']
 
@@ -45,6 +46,7 @@ export function CustomEatingReasonsEditor() {
   const t = useTranslation()
   const enabled = useEatingReasonTrackingStore((state) => state.enabled)
   const setEnabled = useEatingReasonTrackingStore((state) => state.setEnabled)
+  const setStopDate = useTrackingStopDateStore((state) => state.setStopDate)
   const customReasons = useEatingReasonTrackingStore(
     (state) => state.customReasons,
   )
@@ -140,8 +142,12 @@ export function CustomEatingReasonsEditor() {
       label={t.settings.eatingReasonTrackingLabel}
       description={t.settings.trackedFieldHintEatingReason}
       checked={enabled}
-      onCheckedChange={setEnabled}
+      onCheckedChange={(value) => {
+        setEnabled(value)
+        if (value) setStopDate('eatingReason', null)
+      }}
     >
+      <TrackingStopDateControl itemId="eatingReason" />
       {enabled ? (
         <>
           <Label>{t.settings.customEatingReasonsLabel}</Label>

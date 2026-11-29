@@ -6,7 +6,7 @@ import {
 } from '@/domain/cholesterol'
 import { useTranslation } from '@/i18n'
 import { cholesterolImpactLabel } from '@/shared/lib/cholesterolImpactLabel'
-import { useLdlImpactStore } from '@/stores'
+import { useLdlImpactActive } from './useTrackingActiveOn'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { Select } from '@/shared/ui/select'
@@ -29,7 +29,7 @@ export function CholesterolImpactFields({
   }) => void
 }) {
   const t = useTranslation()
-  const enabled = useLdlImpactStore((state) => state.enabled)
+  const enabled = useLdlImpactActive()
   const reasonId = useId()
   if (!enabled) return null
 

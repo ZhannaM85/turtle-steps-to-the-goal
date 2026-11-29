@@ -1,12 +1,13 @@
 import { SectionAccordion } from '@/shared/ui/section-accordion'
 import { DayPinFrame, DaySectionPinButton } from './DaySectionPin'
-import { usePlannedMealsTrackingStore, useTodaySectionsCollapseStore } from '@/stores'
+import { useTodaySectionsCollapseStore } from '@/stores'
 import { DayMacrosSection } from './DayMacrosSection'
 import { DayTotalsSection } from './DayTotalsSection'
 import { MealList } from './MealList'
 import { PlannedMealsSection } from './PlannedMealsSection'
 import { useDailyEntryFormStateContext } from './useDailyEntryFormStateContext'
 import { isUnusualDailyCalories } from './unusualEntryThresholds'
+import { usePlannedMealsActive } from './useTrackingActiveOn'
 import { WaterLogSection } from './WaterLogSection'
 
 /**
@@ -36,9 +37,7 @@ export function DailyEntryFormTop() {
   // live right after #614 shipped that the feature's value wasn't obvious
   // without food search, so it moved behind a Settings toggle, off by
   // default, instead of always showing.
-  const plannedMealsTrackingEnabled = usePlannedMealsTrackingStore(
-    (state) => state.enabled,
-  )
+  const plannedMealsTrackingEnabled = usePlannedMealsActive()
 
   return (
     // #510 — same `gap-6` as TodayScreen's form-area / page column so

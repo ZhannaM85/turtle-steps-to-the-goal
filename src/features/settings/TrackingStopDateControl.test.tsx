@@ -5,6 +5,7 @@ import { formatLocalizedDate, useLocaleStore } from '@/i18n'
 import { suggestedTrackingStopDate } from '@/domain/tracking/isTrackingActiveOn'
 import { useTrackedFieldsStore } from '@/stores/trackedFieldsStore'
 import { useTrackingStopDateStore } from '@/stores/trackingStopDateStore'
+import { useWaterTrackingStore } from '@/stores/waterTrackingStore'
 import { SettingsTrackedFieldsSection } from './SettingsTrackedFieldsSection'
 import { TrackingStopDateControl } from './TrackingStopDateControl'
 
@@ -14,6 +15,7 @@ afterEach(() => {
   useTrackedFieldsStore.setState((state) => ({
     tracked: { ...state.tracked, bodyComposition: false },
   }))
+  useWaterTrackingStore.setState({ enabled: false })
 })
 
 describe('TrackingStopDateControl (#1132)', () => {
@@ -77,15 +79,27 @@ describe('TrackingStopDateControl (#1132)', () => {
 })
 
 describe('body composition stop date in What to track (#1132)', () => {
-  it('shows the stop-date control only on body composition', () => {
-    render(<SettingsTrackedFieldsSection />)
-    expect(
-      screen.getAllByLabelText('Stop tracking from this date'),
-    ).toHaveLength(1)
-    expect(screen.getByLabelText('Stop tracking from this date')).toHaveAttribute(
-      'id',
-      'tracking-stop-bodyComposition',
-    )
+  it('shows a stop-date control on each Day tracking row except cycle', () => {
+    const { container } = render(<SettingsTrackedFieldsSection />)
+    for (const id of [
+      'bodyComposition',
+      'sleep',
+      'steps',
+      'water',
+      'ldlImpact',
+      'sodium',
+      'potassium',
+      'magnesium',
+      'eatingReason',
+      'morningNote',
+      'fiber',
+      'whyDoingThis',
+      'autoSleepScreenshot',
+    ]) {
+      expect(container.querySelector(`#tracking-stop-${id}`)).not.toBeNull()
+    }
+    expect(container.querySelector('#tracking-stop-cycle')).toBeNull()
+    expect(container.querySelector('#tracking-stop-zeppScreenshot')).toBeNull()
   })
 
   it('clears the stop date when body composition is turned back on', async () => {
@@ -104,6 +118,23 @@ describe('body composition stop date in What to track (#1132)', () => {
     expect(
       useTrackingStopDateStore.getState().stopDates.bodyComposition,
     ).toBeUndefined()
+    expect(useTrackingStopDateStore.getState().stopDates.sleep).toBe(
+      '2026-08-01',
+    )
+  })
+
+  it('clears that item’s stop date when its switch is turned back on', async () => {
+    const user = userEvent.setup()
+    useTrackingStopDateStore.setState({
+      stopDates: { water: '2026-06-15', sleep: '2026-08-01' },
+    })
+    useWaterTrackingStore.setState({ enabled: false })
+    render(<SettingsTrackedFieldsSection />)
+
+    await user.click(screen.getByRole('switch', { name: 'Water tracking' }))
+
+    expect(useWaterTrackingStore.getState().enabled).toBe(true)
+    expect(useTrackingStopDateStore.getState().stopDates.water).toBeUndefined()
     expect(useTrackingStopDateStore.getState().stopDates.sleep).toBe(
       '2026-08-01',
     )

@@ -7,6 +7,27 @@ export type TrackingItemId = string
 
 export type TrackingStopDates = Readonly<Record<string, string | undefined>>
 
+/** One custom metric, not the whole list. Each metric can stop on its own day. */
+export function customMetricTrackingId(metricId: string): string {
+  return `customMetric:${metricId}`
+}
+
+/** Apply `isTrackingActiveOn` to every flag in a toggle map. */
+export function trackingActiveFlags<T extends string>(
+  flags: Record<T, boolean>,
+  date: string,
+  stopDates: TrackingStopDates,
+): Record<T, boolean> {
+  const next = { ...flags }
+  for (const key of Object.keys(next) as T[]) {
+    next[key] = isTrackingActiveOn(key, date, {
+      enabled: flags[key],
+      stopDates,
+    })
+  }
+  return next
+}
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export function isIsoDate(value: unknown): value is string {

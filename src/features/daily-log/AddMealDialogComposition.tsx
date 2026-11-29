@@ -9,12 +9,11 @@ import {
   formatMacroGrams,
   macrosSummaryTextCompact,
 } from '@/shared/lib/macroDisplay'
-import { useLdlImpactStore } from '@/stores'
+import { useLdlImpactActive, useTrackedActive } from './useTrackingActiveOn'
 import { Button } from '@/shared/ui/button'
 import { CholesterolImpactIndicator } from './CholesterolImpactIndicator'
 import { ConfirmDeleteEntryBar } from './ConfirmDeleteEntryBar'
 import { EmotionPicker } from './EmotionPicker'
-import { useTrackedFieldsStore } from '@/stores'
 
 export function AddMealDialogComposition({
   items,
@@ -61,9 +60,9 @@ export function AddMealDialogComposition({
   onConfirmingMealDeleteChange: (confirming: boolean) => void
 }) {
   const t = useTranslation()
-  const reactionsEnabled = useTrackedFieldsStore((state) => state.tracked.mealReactions)
+  const reactionsEnabled = useTrackedActive('mealReactions')
   const locale = useLocale()
-  const ldlImpactEnabled = useLdlImpactStore((state) => state.enabled)
+  const ldlImpactEnabled = useLdlImpactActive()
   const [selectedIds, setSelectedIds] = useState<string[] | null>(null)
   const pressTimer = useRef<number | null>(null)
   const suppressClick = useRef(false)

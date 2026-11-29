@@ -11,6 +11,7 @@ import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { useTrackedFieldsStore } from '@/stores'
+import { useTrackingActiveOn } from '../useTrackingActiveOn'
 import {
   Dialog,
   DialogContent,
@@ -89,8 +90,10 @@ export function AutoSleepScreenshotFillControl({
   asOfDate,
   onConfirm,
 }: AutoSleepScreenshotFillControlProps) {
-  const autoSleepScreenshotEnabled = useTrackedFieldsStore(
-    (state) => state.tracked.autoSleepScreenshot,
+  const autoSleepScreenshotEnabled = useTrackingActiveOn(
+    'autoSleepScreenshot',
+    useTrackedFieldsStore((state) => state.tracked.autoSleepScreenshot),
+    asOfDate,
   )
   const t = useTranslation()
   const yesterday = usePreviousDayEntry(asOfDate)

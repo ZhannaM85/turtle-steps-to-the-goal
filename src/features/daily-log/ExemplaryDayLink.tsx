@@ -21,6 +21,7 @@ import {
   InfoTooltip,
 } from '@/shared/ui/info-tooltip'
 import { useExemplaryDayStore, useUnitStore } from '@/stores'
+import { useExemplaryDayActive } from './useTrackingActiveOn'
 
 interface ExemplaryDayLinkProps {
   viewedDate: string
@@ -38,7 +39,7 @@ export function ExemplaryDayLink({
   const locale = useLocale()
   const dateFnsLocale = getDateFnsLocale(locale)
   const unit = useUnitStore((state) => state.unit)
-  const enabled = useExemplaryDayStore((state) => state.enabled)
+  const enabled = useExemplaryDayActive()
   const pinnedDate = useExemplaryDayStore((state) => state.pinnedDate)
   const dismissedDates = useExemplaryDayStore((state) => state.dismissedDates)
   const setPinnedDate = useExemplaryDayStore((state) => state.setPinnedDate)

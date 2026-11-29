@@ -53,6 +53,27 @@ describe('tracking stop dates (#1132)', () => {
     )
     expect(useTrackingStopDateStore.getState().stopDates).toEqual({})
   })
+
+  it('round-trips stop dates for the other Day items (#1133)', () => {
+    const trackingStopDates = {
+      water: '2026-04-02',
+      ldlImpact: '2026-05-01',
+      sodium: '2026-06-01',
+      'customMetric:metric-1': '2026-07-01',
+    }
+    useTrackingStopDateStore.setState({ stopDates: trackingStopDates })
+    expect(collectSettingsPreferences().trackingStopDates).toEqual(
+      trackingStopDates,
+    )
+
+    useTrackingStopDateStore.setState({ stopDates: {} })
+    applySettingsPreferences(
+      settingsPreferencesSchema.parse({ trackingStopDates }),
+    )
+    expect(useTrackingStopDateStore.getState().stopDates).toEqual(
+      trackingStopDates,
+    )
+  })
 })
 
 describe('portable Day toggles (#861)', () => {

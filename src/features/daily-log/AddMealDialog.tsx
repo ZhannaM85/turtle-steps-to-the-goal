@@ -9,11 +9,8 @@ import {
   useFoodOverrideStore,
   useMealItemStore,
   useMealLabelPresetStore,
-  useMicronutrientTrackingStore,
   useNutritionFactsStore,
   useRecipeStore,
-  useEatingReasonTrackingStore,
-  useTrackedFieldsStore,
 } from '@/stores'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -22,6 +19,11 @@ import { useFoodShareUiStore } from '@/features/food-share'
 import { LogRecipeDialog } from '@/features/recipes'
 import { BarcodeScannerDialog } from './BarcodeScannerDialog'
 import { EatingReasonPicker } from './EatingReasonPicker'
+import {
+  useDayMicronutrients,
+  useEatingReasonActive,
+  useTrackedActive,
+} from './useTrackingActiveOn'
 import type { PickedFoodValues } from './FoodPickerDialog'
 import { calorieItemFromImportedFood } from './addMealDialogHelpers'
 import { addMealDialogPreviews } from './addMealDialogPreviews'
@@ -106,9 +108,7 @@ export function AddMealDialog({
   const t = useTranslation()
   const locale = useLocale()
   const isOnline = useOnlineStatus()
-  const eatingReasonTrackingEnabled = useEatingReasonTrackingStore(
-    (state) => state.enabled,
-  )
+  const eatingReasonTrackingEnabled = useEatingReasonActive()
   const touchMealItem = useMealItemStore((state) => state.touch)
   const recipes = useRecipeStore((state) => state.recipes)
   const loadRecipes = useRecipeStore((state) => state.loadRecipes)
@@ -116,8 +116,8 @@ export function AddMealDialog({
   const loadCatalogFoodImports = useCatalogFoodImportStore((state) => state.load)
   const mealLabelPresets = useMealLabelPresetStore((state) => state.presets)
   const addMealLabelPreset = useMealLabelPresetStore((state) => state.addPreset)
-  const micronutrients = useMicronutrientTrackingStore((state) => state.tracked)
-  const trackFiber = useTrackedFieldsStore((state) => state.tracked.fiber)
+  const micronutrients = useDayMicronutrients()
+  const trackFiber = useTrackedActive('fiber')
   const nutritionFactsEnabled = useNutritionFactsStore((state) => state.enabled)
   const mealLabelSuggestions = mealLabelSuggestionsForLocale(
     t,
@@ -209,7 +209,7 @@ export function AddMealDialog({
         )?.barcode
       : undefined)
 
-  const mealNotesEnabled = useTrackedFieldsStore((state) => state.tracked.mealNotes)
+  const mealNotesEnabled = useTrackedActive('mealNotes')
   const mealNoteField = mealNotesEnabled ? (
     <AddMealNoteField
       mealLabel={mealLabel}

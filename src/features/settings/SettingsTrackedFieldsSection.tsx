@@ -162,8 +162,8 @@ export function SettingsTrackedFieldsSection() {
   function onFieldChecked(key: UnifiedTrackedKey, value: boolean) {
     setFieldTracked(key, value)
     // Turning the item back on drops its cutoff so every day shows it again.
-    // Only body composition offers a stop date in this change.
-    if (value && key === 'bodyComposition') setStopDate(key, null)
+    // Cycle is logged on History, not Day, so it has no stop date.
+    if (value && key !== 'cycle') setStopDate(key, null)
   }
 
   function renderFieldRow(key: UnifiedTrackedKey) {
@@ -177,9 +177,7 @@ export function SettingsTrackedFieldsSection() {
         checked={isFieldTracked(key)}
         onCheckedChange={(value) => onFieldChecked(key, value)}
       >
-        {key === 'bodyComposition' ? (
-          <TrackingStopDateControl itemId="bodyComposition" />
-        ) : null}
+        {key !== 'cycle' ? <TrackingStopDateControl itemId={key} /> : null}
       </TrackedFieldToggleRow>
     )
   }
@@ -334,10 +332,13 @@ export function SettingsTrackedFieldsSection() {
                             : t.settings.trackedFieldHintMagnesium
                       }
                       checked={micronutrients[key]}
-                      onCheckedChange={(value) =>
+                      onCheckedChange={(value) => {
                         setMicronutrientTracked(key, value)
-                      }
-                    />
+                        if (value) setStopDate(key, null)
+                      }}
+                    >
+                      <TrackingStopDateControl itemId={key} />
+                    </TrackedFieldToggleRow>
                   ))}
               </div>
             </div>

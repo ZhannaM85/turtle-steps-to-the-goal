@@ -26,6 +26,7 @@ import {
   type WhyDoingThisCard,
 } from '@/stores/whyDoingThisStore'
 import { useTrackedFieldsStore } from '@/stores/trackedFieldsStore'
+import { useTrackingActiveOn } from './useTrackingActiveOn'
 import { ConfirmDeleteEntryBar } from './ConfirmDeleteEntryBar'
 import {
   DayFieldHeaderCancelButton,
@@ -80,9 +81,13 @@ function SortableReasonRow({
  * Collapsed until opened. Pencil edits the whole stack; nothing is stored
  * on each keystroke. Not a Day pin.
  */
-export function WhyDoingThisSection() {
+export function WhyDoingThisSection({ date }: { date?: string }) {
   const t = useTranslation()
-  const enabled = useTrackedFieldsStore((state) => state.tracked.whyDoingThis)
+  const enabled = useTrackingActiveOn(
+    'whyDoingThis',
+    useTrackedFieldsStore((state) => state.tracked.whyDoingThis),
+    date,
+  )
   const cards = useWhyDoingThisStore((state) => state.cards)
   const setCards = useWhyDoingThisStore((state) => state.setCards)
   const [open, setOpen] = useState(false)

@@ -12,6 +12,7 @@ import { parseNumberInput } from '@/shared/lib/parseNumberInput'
 import { Button } from '@/shared/ui/button'
 import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { useTrackedFieldsStore } from '@/stores'
+import { useTrackingActiveOn } from '../useTrackingActiveOn'
 import {
   Dialog,
   DialogContent,
@@ -82,8 +83,10 @@ export function ZeppScreenshotFillControl({
   asOfDate,
   onConfirm,
 }: ZeppScreenshotFillControlProps) {
-  const zeppScreenshotEnabled = useTrackedFieldsStore(
-    (state) => state.tracked.zeppScreenshot,
+  const zeppScreenshotEnabled = useTrackingActiveOn(
+    'zeppScreenshot',
+    useTrackedFieldsStore((state) => state.tracked.zeppScreenshot),
+    asOfDate,
   )
   const t = useTranslation()
   const locale = useLocale()

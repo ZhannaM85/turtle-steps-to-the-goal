@@ -4,8 +4,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { db } from '@/infrastructure/persistence/indexeddb'
 import {
+  DEFAULT_TODAY_SECTIONS,
   useCustomMetricNoteDismissalStore,
   useCustomMetricStore,
+  useTodaySectionsCollapseStore,
+  useTrackingStopDateStore,
 } from '@/stores'
 import { CustomMetricLogSection } from './CustomMetricLogSection'
 
@@ -432,5 +435,36 @@ describe('CustomMetricLogSection', () => {
     expect(
       screen.getByRole('button', { name: 'Show custom metrics' }),
     ).toBeInTheDocument()
+  })
+
+  it('hides one metric from its stop date and keeps the others (#1133)', async () => {
+    await db.customMetrics.put({
+      id: 'metric-1',
+      name: 'Acne',
+      inputKind: 'scale5',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+    await db.customMetrics.put({
+      id: 'metric-2',
+      name: 'Training',
+      inputKind: 'boolean',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    })
+    useTrackingStopDateStore.setState({
+      stopDates: { 'customMetric:metric-1': '2026-03-10' },
+    })
+    useTodaySectionsCollapseStore.setState({
+      sections: { ...DEFAULT_TODAY_SECTIONS, customMetrics: false },
+    })
+
+    const { unmount } = render(<CustomMetricLogSection date="2026-03-09" />)
+    expect(await screen.findByLabelText('Acne')).toBeInTheDocument()
+    expect(screen.getByLabelText('Training')).toBeInTheDocument()
+    unmount()
+
+    render(<CustomMetricLogSection date="2026-03-10" />)
+    expect(await screen.findByLabelText('Training')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Acne')).not.toBeInTheDocument()
+    useTrackingStopDateStore.setState({ stopDates: {} })
   })
 })

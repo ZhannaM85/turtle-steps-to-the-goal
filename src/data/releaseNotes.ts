@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1104,
+    issue: 1133,
+    date: '2026-11-29T09:18:00.000Z',
+    en: 'You can stop any optional Day tracking item from a chosen date, and earlier days still show what you already logged.',
+    ru: 'Любой необязательный пункт на экране дня можно прекратить отслеживать с выбранной даты, а более ранние дни по-прежнему показывают уже сохранённые данные.',
+  },
+  {
     version: 1103,
     issue: 1132,
     date: '2026-11-28T18:08:00.000Z',
