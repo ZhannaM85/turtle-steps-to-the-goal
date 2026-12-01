@@ -127,7 +127,6 @@ _Add food allows save with an empty title and empty macros; title must be requir
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1131](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1131) | 🔍 Pending validation | Add food: require title and at least one macro before save | `MealItemEditorSheet` Save needs trimmed name + kcal + at least one of protein/fat/carbs. |
-| [#1132](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1132) | 🔍 Pending validation | Settings: stop body composition from a chosen date without hiding past data | Per-item stop date in `trackingStopDates` (backup settings). `isTrackingActiveOn` keeps Day body composition before that date, including saved values, and hides it on/after. No date + off still hides every day. Turning the switch back on clears the date. Control is wired only for body composition. |
 
 ---
 

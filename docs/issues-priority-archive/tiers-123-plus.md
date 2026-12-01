@@ -1232,6 +1232,16 @@ _Closed rows only. Open / pending items stay in the active file._
 
 ---
 
+## Tier 202 — Live feedback (2026-11-26)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1132](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1132) | ✅ Done | Settings: stop body composition from a chosen date without hiding past data | Confirmed on-device 2026-12-01. Per-item stop date in `trackingStopDates` (backup settings). `isTrackingActiveOn` keeps Day body composition before that date, including saved values, and hides it on/after. No date + off still hides every day. Turning the switch back on clears the date. Control is wired only for body composition. |
+
+---
+
 ## Tier 203 — Stop tracking from a date (2026-11-29)
 
 _Closed rows only. Open / pending items stay in the active file._
