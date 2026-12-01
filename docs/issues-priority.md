@@ -137,7 +137,6 @@ _Any other optional Day tracking item can stop from a chosen date, using the sam
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1133](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1133) | 🔍 Pending validation | Settings: stop any tracking item from a chosen date (keep past data) | Reuses `trackingStopDates`, `isTrackingActiveOn`, and `TrackingStopDateControl`. Day entry fields hide on/after that date. Custom metrics use one key each, `customMetric:<id>`. Cycle stays on History only, so it has no stop date. |
 
 ---
 

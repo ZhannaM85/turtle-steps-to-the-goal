@@ -1230,3 +1230,13 @@ _Closed rows only. Open / pending items stay in the active file._
 |---|--------|-------|-------|
 | [#1130](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1130) | ✅ Done | About: show installed mobile app version and store version history | Confirmed on-device 2026-11-23. About shows native version/build at runtime (web says web version), lists App Store 1.0 and 1.0.2, and labels the release-notes number as an internal counter. |
 
+---
+
+## Tier 203 — Stop tracking from a date (2026-11-29)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1133](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1133) | ✅ Done | Settings: stop any tracking item from a chosen date (keep past data) | Confirmed on-device 2026-12-01. Reuses `trackingStopDates`, `isTrackingActiveOn`, and `TrackingStopDateControl`. Day entry fields hide on/after that date. Custom metrics use one key each, `customMetric:<id>`. Cycle stays on History only, so it has no stop date. |
+
