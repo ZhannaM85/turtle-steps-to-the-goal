@@ -139,6 +139,18 @@ _Any other optional Day tracking item can stop from a chosen date, using the sam
 
 ---
 
+## Tier 204 — Per-meal calorie targets (2026-12-02)
+
+_Optional Goals targets for breakfast / lunch / snack / dinner that must sum to the daily calorie goal, with a front-loaded Suggest (30/35/15/20). Quiet remaining/over banners on Day meal cards and in Add meal. #1135 first; #1136 and #1137 after._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1135](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1135) | 🔲 Open | Goals: per-meal calorie targets that sum to the daily goal, with Suggest | Four `MealSlotKey` fields; must sum to `dailyCalorieTargetKcal`; Suggest 30/35/15/20; validate-only edit UX |
+| [#1136](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1136) | 🔲 Open | Day: show remaining or over calories per meal against meal targets | Depends on #1135. Quiet banner on meal card |
+| [#1137](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1137) | 🔲 Open | Add meal: live remaining or over calories against the meal target | Depends on #1135. Live line above Done; secondary to daily remaining |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
