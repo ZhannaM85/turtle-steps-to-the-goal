@@ -26,6 +26,27 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1107,
+    issue: 1137,
+    date: '2026-12-02T18:30:00.000Z',
+    en: 'While adding a meal, you can see how many calories are left for that meal — or how far over its target you are.',
+    ru: 'Пока вы добавляете приём пищи, видно, сколько калорий ещё можно съесть в этом приёме — или насколько вы превысили его цель.',
+  },
+  {
+    version: 1106,
+    issue: 1136,
+    date: '2026-12-02T18:30:00.000Z',
+    en: 'Each meal card can show how many calories are left for that meal, or how much you went over its target.',
+    ru: 'На карточке приёма пищи можно увидеть, сколько калорий ещё осталось на этот приём, или насколько вы превысили его цель.',
+  },
+  {
+    version: 1105,
+    issue: 1135,
+    date: '2026-12-02T18:30:00.000Z',
+    en: 'On Goal, you can set calorie targets for breakfast, lunch, snack, and dinner that add up to your daily calories, with a suggested split.',
+    ru: 'В «Цели» можно задать калории на завтрак, обед, перекус и ужин так, чтобы они сходились с дневной целью, и подставить предложенное распределение.',
+  },
+  {
     version: 1104,
     issue: 1133,
     date: '2026-11-29T09:18:00.000Z',

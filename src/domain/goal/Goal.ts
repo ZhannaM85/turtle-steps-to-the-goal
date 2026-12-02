@@ -1,3 +1,7 @@
+import type { MealCalorieTargetsKcal } from './mealCalorieTargets'
+
+export type { MealCalorieTargetsKcal }
+
 export interface Goal {
   id: string
   targetWeeklyLossKg: number // e.g. 1 — this week's target, renewed/edited week to week
@@ -30,6 +34,13 @@ export interface Goal {
    * Powers Today's "remaining calories" stat; nothing else reads it.
    */
   dailyCalorieTargetKcal?: number
+  /**
+   * Optional per-meal calorie budgets (#1135) — breakfast/lunch/snack/
+   * dinner. When set, all four slots are present and sum to
+   * `dailyCalorieTargetKcal`. Powers Day / Add-meal remaining-or-over
+   * lines (#1136/#1137). Additive so older goals just read as unset.
+   */
+  mealCalorieTargetsKcal?: MealCalorieTargetsKcal
   /**
    * Optional daily protein target in grams (#220) — same shape/reasoning
    * as dailyCalorieTargetKcal above, independent of it (someone might

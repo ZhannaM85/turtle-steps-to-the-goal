@@ -30,6 +30,30 @@ export interface GoalDict {
      * clarifies that leaving it blank is fine, not an error state. */
     dailyCalorieTargetLabel: string
     dailyCalorieTargetHint: string
+    /** #1135 — optional per-meal calorie budgets under the daily target. */
+    mealCalorieTargetsSectionLabel: string
+    mealCalorieTargetsSectionHint: string
+    mealCalorieBreakfastLabel: string
+    mealCalorieLunchLabel: string
+    mealCalorieSnackLabel: string
+    mealCalorieDinnerLabel: string
+    suggestMealCalorieTargetsButton: string
+    suggestMealCalorieTargetsCaveat: string
+    suggestMealCalorieTargetsNeedDailyHint: string
+    mealCalorieTargetsSumLabel: (sum: string, daily: string) => string
+    mealCalorieTargetsNeedDaily: string
+    mealCalorieTargetsIncomplete: string
+    mealCalorieTargetsSumMismatch: (sum: string, daily: string) => string
+    mealCalorieTargetsSummary: (
+      breakfast: string,
+      lunch: string,
+      snack: string,
+      dinner: string,
+    ) => string
+    /** #1136/#1137 — quiet per-meal calorie budget vs target. */
+    mealCalorieRemainingLabel: (kcal: string, mealName: string) => string
+    mealCalorieOverLabel: (kcal: string, mealName: string) => string
+    mealCalorieOnTargetLabel: (mealName: string) => string
     /** #220 — same shape/reasoning as dailyCalorieTarget above, an
      * independent optional field. */
     dailyProteinTargetLabel: string

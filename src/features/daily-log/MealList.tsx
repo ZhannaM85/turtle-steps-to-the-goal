@@ -20,6 +20,12 @@ import {
   totalFat,
   totalProtein,
 } from '@/domain/dailyEntry'
+import { mealCalorieProgress } from '@/domain/goal'
+import {
+  formatMealCalorieTargetBanner,
+  mealSlotTargetKcal,
+  sumSameSlotKcal,
+} from './mealCalorieTargetBanner'
 import {
   evaluateMealNutritionFacts,
   type NutritionFactId,
@@ -31,11 +37,23 @@ import {
   type Dictionary,
 } from '@/i18n'
 import { IndexedDbDailyEntryRepository } from '@/infrastructure/persistence/indexeddb'
-import { defaultMealLabel, editableMealLabel, suggestedMealLabelForTime, sortCalorieEntriesByLoggedTime } from '@/shared/lib/mealLabel'
+import {
+  defaultMealLabel,
+  editableMealLabel,
+  effectiveMealLabel,
+  mealSlotKeyForLabel,
+  suggestedMealLabelForTime,
+  sortCalorieEntriesByLoggedTime,
+} from '@/shared/lib/mealLabel'
 import { Button } from '@/shared/ui/button'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { NoticeBar } from '@/shared/ui/notice-bar'
-import { useMealItemStore, useMealSlotDefaultTimesStore, useSinceLastMealTimerStore } from '@/stores'
+import {
+  useGoalStore,
+  useMealItemStore,
+  useMealSlotDefaultTimesStore,
+  useSinceLastMealTimerStore,
+} from '@/stores'
 import { AddMealDialog } from './AddMealDialog'
 import { CopyDayMealsDialog } from './CopyDayMealsDialog'
 import { SinceLastMealTimer } from './SinceLastMealTimer'
@@ -148,6 +166,9 @@ export function MealList({
 }: MealListProps) {
   const t = useTranslation()
   const locale = useLocale()
+  const mealCalorieTargetsKcal = useGoalStore(
+    (state) => state.goal?.mealCalorieTargetsKcal,
+  )
   const mealSlotTimes = useMealSlotDefaultTimesStore((state) => state.times)
   // #692 — opt-in; off by default so the full-width control doesn't
   // dominate empty days for people who rarely use it.
@@ -927,6 +948,36 @@ export function MealList({
                 kcalBaselineDate={
                   mealKcalComparisons[index]?.baselineDate ?? null
                 }
+                {...(() => {
+                  const mealName = effectiveMealLabel(t, position, entry.label)
+                  const resolved = mealSlotTargetKcal(
+                    mealCalorieTargetsKcal,
+                    entry.label,
+                  )
+                  if (!resolved) {
+                    return {
+                      mealCalorieTargetBanner: null,
+                      mealCalorieTargetBannerTone: null,
+                    }
+                  }
+                  const consumed = sumSameSlotKcal(
+                    calorieEntries,
+                    resolved.slot,
+                  )
+                  const progress = mealCalorieProgress(
+                    consumed,
+                    resolved.targetKcal,
+                  )
+                  return {
+                    mealCalorieTargetBanner: formatMealCalorieTargetBanner(
+                      progress,
+                      mealName,
+                      locale,
+                      t,
+                    ),
+                    mealCalorieTargetBannerTone: progress.kind,
+                  }
+                })()}
                 // #461 — opens the shared AddMealDialog overlay for this
                 // meal (state-controlled, see the render block below) —
                 // no route navigation, so this screen never unmounts.
@@ -979,6 +1030,11 @@ export function MealList({
           // on top for remaining / "Today would be" previews.
           todayTotals={dayTotalsExcludingMeal(editingMealId)}
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
+          sameSlotOtherMealsKcal={sumSameSlotKcal(
+            calorieEntries,
+            mealSlotKeyForLabel(editingMeal.label),
+            editingMealId,
+          )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(editingMealId)}
         />
       )}
@@ -1074,6 +1130,11 @@ export function MealList({
           // `items` re-adds those kcal in the remaining preview.
           todayTotals={dayTotalsExcludingMeal(inProgressMealId)}
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
+          sameSlotOtherMealsKcal={sumSameSlotKcal(
+            calorieEntries,
+            mealSlotKeyForLabel(inProgressMeal?.label ?? newMealLabel),
+            inProgressMealId ?? undefined,
+          )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(inProgressMealId)}
         />
       )}

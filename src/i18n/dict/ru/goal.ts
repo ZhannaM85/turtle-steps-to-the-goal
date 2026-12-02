@@ -30,6 +30,33 @@ export const goal: GoalDict = {
       'Выберите дату окончания цели. Период может быть короче или длиннее недели.',
     dailyCalorieTargetLabel: 'Дневная цель по калориям',
     dailyCalorieTargetHint: 'Необязательно — можно оставить пустым.',
+    mealCalorieTargetsSectionLabel: 'Калории по приёмам пищи',
+    mealCalorieTargetsSectionHint:
+      'Необязательно. Если задано, завтрак + обед + перекус + ужин должны равняться дневной цели по калориям. Перекус можно поставить 0, если его нет.',
+    mealCalorieBreakfastLabel: 'Завтрак',
+    mealCalorieLunchLabel: 'Обед',
+    mealCalorieSnackLabel: 'Перекус',
+    mealCalorieDinnerLabel: 'Ужин',
+    suggestMealCalorieTargetsButton: 'Предложить калории по приёмам',
+    suggestMealCalorieTargetsCaveat:
+      'Подставляет «утреннее» распределение (примерно 30% завтрак, 35% обед, 15% перекус, 20% ужин) с суммой, равной дневной цели — это не медицинская рекомендация. Проверьте перед сохранением.',
+    suggestMealCalorieTargetsNeedDailyHint:
+      'Сначала укажите дневную цель по калориям, затем предложите распределение по приёмам.',
+    mealCalorieTargetsSumLabel: (sum, daily) =>
+      `Сумма по приёмам: ${sum} ккал (день ${daily} ккал)`,
+    mealCalorieTargetsNeedDaily:
+      'Укажите дневную цель по калориям, прежде чем сохранять цели по приёмам пищи.',
+    mealCalorieTargetsIncomplete:
+      'Заполните все четыре поля калорий по приёмам или очистите их все.',
+    mealCalorieTargetsSumMismatch: (sum, daily) =>
+      `Калории по приёмам дают ${sum} ккал, а дневная цель — ${daily} ккал.`,
+    mealCalorieTargetsSummary: (breakfast, lunch, snack, dinner) =>
+      `Завтрак ${breakfast} · Обед ${lunch} · Перекус ${snack} · Ужин ${dinner}`,
+    mealCalorieRemainingLabel: (kcal, mealName) =>
+      `Ещё ${kcal} на «${mealName}»`,
+    mealCalorieOverLabel: (kcal, mealName) =>
+      `На ${kcal} больше цели для «${mealName}»`,
+    mealCalorieOnTargetLabel: (mealName) => `В цели по «${mealName}»`,
     dailyProteinTargetLabel: 'Дневная цель по белку',
     dailyProteinTargetHint: 'Необязательно — можно оставить пустым.',
     dailyFatTargetLabel: 'Дневная цель по жирам',

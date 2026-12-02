@@ -7,11 +7,18 @@ import { useOnlineStatus } from '@/shared/hooks'
 import {
   useCatalogFoodImportStore,
   useFoodOverrideStore,
+  useGoalStore,
   useMealItemStore,
   useMealLabelPresetStore,
   useNutritionFactsStore,
   useRecipeStore,
 } from '@/stores'
+import { mealCalorieProgress } from '@/domain/goal'
+import {
+  formatMealCalorieTargetBanner,
+  mealSlotTargetKcal,
+} from './mealCalorieTargetBanner'
+import { mealTotalsSoFar } from './addMealDialogPreviews'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 import { Dialog, DialogContent } from '@/shared/ui/dialog'
@@ -72,6 +79,8 @@ export interface AddMealDialogProps {
     carbsG: number
   }
   dailyCalorieTargetKcal?: number
+  /** #1137 — kcal already logged in other meals of this meal's slot. */
+  sameSlotOtherMealsKcal?: number
   alreadySatisfiedFactIds?: NutritionFactId[]
 }
 
@@ -103,12 +112,16 @@ export function AddMealDialog({
   onDeleteMeal,
   todayTotals,
   dailyCalorieTargetKcal,
+  sameSlotOtherMealsKcal = 0,
   alreadySatisfiedFactIds,
 }: AddMealDialogProps) {
   const t = useTranslation()
   const locale = useLocale()
   const isOnline = useOnlineStatus()
   const eatingReasonTrackingEnabled = useEatingReasonActive()
+  const mealCalorieTargetsKcal = useGoalStore(
+    (state) => state.goal?.mealCalorieTargetsKcal,
+  )
   const touchMealItem = useMealItemStore((state) => state.touch)
   const recipes = useRecipeStore((state) => state.recipes)
   const loadRecipes = useRecipeStore((state) => state.loadRecipes)
@@ -197,6 +210,25 @@ export function AddMealDialog({
     t,
     locale,
   })
+  const mealSlotResolved = mealSlotTargetKcal(
+    mealCalorieTargetsKcal,
+    mealLabel,
+  )
+  const mealSlotProgress = mealSlotResolved
+    ? mealCalorieProgress(
+        sameSlotOtherMealsKcal + mealTotalsSoFar(items).kcal,
+        mealSlotResolved.targetKcal,
+      )
+    : null
+  const mealCalorieTargetPreview = mealSlotProgress
+    ? formatMealCalorieTargetBanner(
+        mealSlotProgress,
+        mealLabel,
+        locale,
+        t,
+      )
+    : null
+  const mealCalorieTargetPreviewTone = mealSlotProgress?.kind ?? null
   const compositionActions = useMealCompositionActions(
     catalog.mealItems,
     onReplaceItems,
@@ -347,6 +379,8 @@ export function AddMealDialog({
                     showDoneWhenEmpty={showDoneWhenEmpty}
                     todayTotalPreview={todayTotalPreview}
                     todayRemainingPreview={todayRemainingPreview}
+                    mealCalorieTargetPreview={mealCalorieTargetPreview}
+                    mealCalorieTargetPreviewTone={mealCalorieTargetPreviewTone}
                     newlySatisfiedFactIds={newlySatisfiedFactIds}
                     onStartEditItem={sheet.startEditItem}
                     onShareItem={compositionActions.shareOne}

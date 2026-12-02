@@ -24,6 +24,8 @@ export function AddMealDialogComposition({
   showDoneWhenEmpty,
   todayTotalPreview,
   todayRemainingPreview,
+  mealCalorieTargetPreview,
+  mealCalorieTargetPreviewTone,
   newlySatisfiedFactIds,
   onStartEditItem,
   onShareItem,
@@ -44,6 +46,9 @@ export function AddMealDialogComposition({
   showDoneWhenEmpty: boolean
   todayTotalPreview: string | null
   todayRemainingPreview: string | null
+  /** #1137 — quiet per-meal remaining/over line. */
+  mealCalorieTargetPreview?: string | null
+  mealCalorieTargetPreviewTone?: 'remaining' | 'over' | 'onTarget' | null
   newlySatisfiedFactIds: NutritionFactId[]
   onStartEditItem: (item: CalorieItem) => void
   onShareItem: (item: CalorieItem) => void
@@ -312,6 +317,17 @@ export function AddMealDialogComposition({
               {todayRemainingPreview && (
                 <p className="text-base text-muted-foreground">
                   {todayRemainingPreview}
+                </p>
+              )}
+              {mealCalorieTargetPreview && (
+                <p
+                  className={
+                    mealCalorieTargetPreviewTone === 'over'
+                      ? 'text-sm text-status-warn'
+                      : 'text-sm text-muted-foreground'
+                  }
+                >
+                  {mealCalorieTargetPreview}
                 </p>
               )}
               {newlySatisfiedFactIds.length > 0 && (

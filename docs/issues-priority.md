@@ -145,9 +145,9 @@ _Optional Goals targets for breakfast / lunch / snack / dinner that must sum to 
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1135](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1135) | 🔲 Open | Goals: per-meal calorie targets that sum to the daily goal, with Suggest | Four `MealSlotKey` fields; must sum to `dailyCalorieTargetKcal`; Suggest 30/35/15/20; validate-only edit UX |
-| [#1136](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1136) | 🔲 Open | Day: show remaining or over calories per meal against meal targets | Depends on #1135. Quiet banner on meal card |
-| [#1137](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1137) | 🔲 Open | Add meal: live remaining or over calories against the meal target | Depends on #1135. Live line above Done; secondary to daily remaining |
+| [#1135](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1135) | 🔍 Pending validation | Goals: per-meal calorie targets that sum to the daily goal, with Suggest | Goal fields + Suggest 30/35/15/20; must sum to daily; validate-only edit UX |
+| [#1136](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1136) | 🔍 Pending validation | Day: show remaining or over calories per meal against meal targets | Quiet remaining/over line on meal card (slot-shared totals) |
+| [#1137](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1137) | 🔍 Pending validation | Add meal: live remaining or over calories against the meal target | Live line in Add meal composition; secondary to daily remaining |
 
 ---
 

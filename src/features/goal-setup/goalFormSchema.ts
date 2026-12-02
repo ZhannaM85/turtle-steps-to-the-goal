@@ -10,6 +10,11 @@ import type { Dictionary } from '@/i18n'
 export type GoalFormValues = {
   targetWeeklyLoss?: number
   dailyCalorieTarget?: number
+  /** #1135 — optional per-slot kcal; when any is set, all four + daily required. */
+  mealCalorieBreakfast?: number
+  mealCalorieLunch?: number
+  mealCalorieSnack?: number
+  mealCalorieDinner?: number
   dailyProteinTarget?: number
   dailyFatTarget?: number
   dailyCarbTarget?: number
@@ -43,6 +48,12 @@ export function makeGoalFormSchema(t: Dictionary) {
       // requiring it below, since not everyone wants a daily calories
       // target alongside the weekly weight-loss one.
       dailyCalorieTarget: optionalNumber(z.number().positive().max(10000)),
+      // #1135 — per-meal budgets; 0 allowed (e.g. unused snack). Cross-field
+      // sum check lives in superRefine below.
+      mealCalorieBreakfast: optionalNumber(z.number().min(0).max(10000)),
+      mealCalorieLunch: optionalNumber(z.number().min(0).max(10000)),
+      mealCalorieSnack: optionalNumber(z.number().min(0).max(10000)),
+      mealCalorieDinner: optionalNumber(z.number().min(0).max(10000)),
       // #220 — same reasoning as dailyCalorieTarget, independent of it.
       dailyProteinTarget: optionalNumber(z.number().positive().max(1000)),
       // #252 — same reasoning again, each independent of the other three.
@@ -69,6 +80,63 @@ export function makeGoalFormSchema(t: Dictionary) {
           path: ['targetWeeklyLoss'],
           message: t.goal.targetRequired,
         })
+      }
+
+      // #1135 — meal targets are all-or-nothing and must sum to daily.
+      const mealFields = [
+        {
+          path: 'mealCalorieBreakfast' as const,
+          value: data.mealCalorieBreakfast,
+        },
+        { path: 'mealCalorieLunch' as const, value: data.mealCalorieLunch },
+        { path: 'mealCalorieSnack' as const, value: data.mealCalorieSnack },
+        { path: 'mealCalorieDinner' as const, value: data.mealCalorieDinner },
+      ]
+      const anyMealSet = mealFields.some(
+        (field) => typeof field.value === 'number' && Number.isFinite(field.value),
+      )
+      if (!anyMealSet) return
+
+      if (!data.dailyCalorieTarget || data.dailyCalorieTarget <= 0) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dailyCalorieTarget'],
+          message: t.goal.mealCalorieTargetsNeedDaily,
+        })
+      }
+
+      for (const field of mealFields) {
+        if (typeof field.value !== 'number' || !Number.isFinite(field.value)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [field.path],
+            message: t.goal.mealCalorieTargetsIncomplete,
+          })
+        }
+      }
+
+      const allPresent = mealFields.every(
+        (field) => typeof field.value === 'number' && Number.isFinite(field.value),
+      )
+      if (
+        allPresent &&
+        data.dailyCalorieTarget &&
+        data.dailyCalorieTarget > 0
+      ) {
+        const sum = mealFields.reduce(
+          (total, field) => total + (field.value as number),
+          0,
+        )
+        if (sum !== data.dailyCalorieTarget) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['mealCalorieBreakfast'],
+            message: t.goal.mealCalorieTargetsSumMismatch(
+              String(sum),
+              String(data.dailyCalorieTarget),
+            ),
+          })
+        }
       }
     })
 }

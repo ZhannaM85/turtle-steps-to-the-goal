@@ -1,4 +1,13 @@
-export type { Goal } from './Goal'
+export type { Goal, MealCalorieTargetsKcal } from './Goal'
+export {
+  MEAL_CALORIE_TARGET_SHARES,
+  MEAL_CALORIE_TARGET_SLOT_ORDER,
+  suggestMealCalorieTargets,
+  mealCalorieTargetsSum,
+  scaleMealCalorieTargets,
+  mealCalorieProgress,
+} from './mealCalorieTargets'
+export type { MealCalorieProgress } from './mealCalorieTargets'
 export type { GoalRepository } from './GoalRepository'
 export {
   estimatedDailyCalorieDeficitKcal,

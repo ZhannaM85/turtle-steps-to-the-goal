@@ -89,6 +89,9 @@ export interface MealListItemProps {
   kcalVsYesterdayDelta: number | null
   /** ISO date of that earlier meal. Null when the delta line is hidden. */
   kcalBaselineDate: string | null
+  /** #1136 — quiet remaining/over line vs the meal-slot calorie target. */
+  mealCalorieTargetBanner?: string | null
+  mealCalorieTargetBannerTone?: 'remaining' | 'over' | 'onTarget' | null
   /** #461 — opens this meal in the shared AddMealDialog overlay (state-
    * controlled, no route navigation — see MealList's own onStartEdit
    * wiring) instead of the old #145 inline-fields expand-in-place. */
@@ -108,6 +111,8 @@ export function MealListItem({
   viewedDate,
   kcalVsYesterdayDelta,
   kcalBaselineDate,
+  mealCalorieTargetBanner,
+  mealCalorieTargetBannerTone,
   onStartEdit,
   onRequestDelete,
   onConfirmDelete,
@@ -224,6 +229,18 @@ export function MealListItem({
       {/* #473: one size up from the dish rows below (which stay text-sm),
        * now that the compact macro initials keep it to a single line. */}
       <p className="min-w-0 text-base text-muted-foreground">{calorieSummary}</p>
+      {mealCalorieTargetBanner && (
+        <p
+          className={cn(
+            'min-w-0 text-xs',
+            mealCalorieTargetBannerTone === 'over'
+              ? 'text-status-warn'
+              : 'text-muted-foreground',
+          )}
+        >
+          {mealCalorieTargetBanner}
+        </p>
+      )}
       {kcalVsYesterdayDelta !== null && (
         // #836/#977 — quiet one-delta line under the macros summary. Less
         // than the prior meal is good (emerald), more is bad (orange) —

@@ -1,8 +1,65 @@
 import { addDays, format, parseISO } from 'date-fns'
-import type { Goal } from '@/domain/goal'
+import type { Goal, MealCalorieTargetsKcal } from '@/domain/goal'
 import { goalWeekEnd, kgToLb, lbToKg } from '@/domain/goal'
 import type { Unit } from '@/stores'
 import type { GoalFormValues } from './goalFormSchema'
+
+/** #1135 — form meal fields → Goal map when all four numbers are present. */
+export function mealCalorieTargetsFromFormValues(
+  values: Pick<
+    GoalFormValues,
+    | 'mealCalorieBreakfast'
+    | 'mealCalorieLunch'
+    | 'mealCalorieSnack'
+    | 'mealCalorieDinner'
+  >,
+): MealCalorieTargetsKcal | undefined {
+  const {
+    mealCalorieBreakfast,
+    mealCalorieLunch,
+    mealCalorieSnack,
+    mealCalorieDinner,
+  } = values
+  if (
+    typeof mealCalorieBreakfast !== 'number' ||
+    typeof mealCalorieLunch !== 'number' ||
+    typeof mealCalorieSnack !== 'number' ||
+    typeof mealCalorieDinner !== 'number'
+  ) {
+    return undefined
+  }
+  return {
+    breakfast: mealCalorieBreakfast,
+    lunch: mealCalorieLunch,
+    snack: mealCalorieSnack,
+    dinner: mealCalorieDinner,
+  }
+}
+
+function mealCalorieFormFieldsFromTargets(
+  targets: MealCalorieTargetsKcal | undefined,
+): Pick<
+  GoalFormValues,
+  | 'mealCalorieBreakfast'
+  | 'mealCalorieLunch'
+  | 'mealCalorieSnack'
+  | 'mealCalorieDinner'
+> {
+  if (!targets) {
+    return {
+      mealCalorieBreakfast: undefined,
+      mealCalorieLunch: undefined,
+      mealCalorieSnack: undefined,
+      mealCalorieDinner: undefined,
+    }
+  }
+  return {
+    mealCalorieBreakfast: targets.breakfast,
+    mealCalorieLunch: targets.lunch,
+    mealCalorieSnack: targets.snack,
+    mealCalorieDinner: targets.dinner,
+  }
+}
 
 /**
  * #671 — default for the form's editable "starts on" field (and the
@@ -111,6 +168,7 @@ export function goalToFormValues(
   return {
     targetWeeklyLoss: fromKg(goal.targetWeeklyLossKg),
     dailyCalorieTarget: goal.dailyCalorieTargetKcal,
+    ...mealCalorieFormFieldsFromTargets(goal.mealCalorieTargetsKcal),
     dailyProteinTarget: goal.dailyProteinTargetG,
     dailyFatTarget: goal.dailyFatTargetG,
     dailyCarbTarget: goal.dailyCarbTargetG,
@@ -153,12 +211,14 @@ export function formValuesToGoal(
   const toKg = (value: number) => (unit === 'lb' ? lbToKg(value) : value)
   const now = new Date().toISOString()
 
+  const mealCalorieTargetsKcal = mealCalorieTargetsFromFormValues(values)
+
   if (!startNew && existingGoal) {
     // Same id/createdAt (#181) — editing the current goal in place, not
     // starting a new historical record. Dexie's put() upserts by id.
     // #683 — weekStart is editable like weekEnd (#659); blank keeps the
     // previous stamp.
-    return {
+    const edited: Goal = {
       ...existingGoal,
       targetWeeklyLossKg: toKg(values.targetWeeklyLoss as number),
       dailyCalorieTargetKcal: values.dailyCalorieTarget,
@@ -174,9 +234,16 @@ export function formValuesToGoal(
       weekEnd: values.weekEndDate || undefined,
       updatedAt: now,
     }
+    // #1135 — omit when cleared so an older saved map does not linger.
+    if (mealCalorieTargetsKcal) {
+      edited.mealCalorieTargetsKcal = mealCalorieTargetsKcal
+    } else {
+      delete edited.mealCalorieTargetsKcal
+    }
+    return edited
   }
 
-  return {
+  const created: Goal = {
     // Fresh id + createdAt (#147) — either there's no goal yet, or the
     // user explicitly asked to start a new one; either way this becomes
     // its own historical record. A newer `createdAt` than any existing
@@ -211,6 +278,10 @@ export function formValuesToGoal(
     createdAt: now,
     updatedAt: now,
   }
+  if (mealCalorieTargetsKcal) {
+    created.mealCalorieTargetsKcal = mealCalorieTargetsKcal
+  }
+  return created
 }
 
 /** Effective weekly kg pace implied by the current (possibly incomplete) form values, for live preview. */

@@ -29,6 +29,33 @@ export const goal: GoalDict = {
       'Choose when your goal ends. The period can be shorter or longer than a week.',
     dailyCalorieTargetLabel: 'Daily calories target',
     dailyCalorieTargetHint: 'Optional — leave blank to skip.',
+    mealCalorieTargetsSectionLabel: 'Calories per meal',
+    mealCalorieTargetsSectionHint:
+      'Optional. When set, breakfast + lunch + snack + dinner must equal the daily calories target. Snack can be 0 if you skip it.',
+    mealCalorieBreakfastLabel: 'Breakfast',
+    mealCalorieLunchLabel: 'Lunch',
+    mealCalorieSnackLabel: 'Snack',
+    mealCalorieDinnerLabel: 'Dinner',
+    suggestMealCalorieTargetsButton: 'Suggest meal calories',
+    suggestMealCalorieTargetsCaveat:
+      'Fills a front-loaded split (about 30% breakfast, 35% lunch, 15% snack, 20% dinner) that sums to your daily calories — not medical advice. Review before saving.',
+    suggestMealCalorieTargetsNeedDailyHint:
+      'Set a daily calories target first, then suggest a meal split.',
+    mealCalorieTargetsSumLabel: (sum, daily) =>
+      `Meal total: ${sum} kcal (daily ${daily} kcal)`,
+    mealCalorieTargetsNeedDaily:
+      'Set a daily calories target before saving meal calorie targets.',
+    mealCalorieTargetsIncomplete:
+      'Fill all four meal calorie fields, or clear them all.',
+    mealCalorieTargetsSumMismatch: (sum, daily) =>
+      `Meal calories add up to ${sum} kcal but the daily target is ${daily} kcal.`,
+    mealCalorieTargetsSummary: (breakfast, lunch, snack, dinner) =>
+      `Breakfast ${breakfast} · Lunch ${lunch} · Snack ${snack} · Dinner ${dinner}`,
+    mealCalorieRemainingLabel: (kcal, mealName) =>
+      `${kcal} left for ${mealName}`,
+    mealCalorieOverLabel: (kcal, mealName) =>
+      `${kcal} over ${mealName} target`,
+    mealCalorieOnTargetLabel: (mealName) => `On ${mealName} target`,
     dailyProteinTargetLabel: 'Daily protein target',
     dailyProteinTargetHint: 'Optional — leave blank to skip.',
     dailyFatTargetLabel: 'Daily fat target',

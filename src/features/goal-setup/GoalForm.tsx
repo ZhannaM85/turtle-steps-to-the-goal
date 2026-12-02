@@ -11,6 +11,9 @@ import {
   goalWindowHasEnded,
   draftWindowOverlapsOthers,
   kgToLb,
+  mealCalorieTargetsSum,
+  scaleMealCalorieTargets,
+  suggestMealCalorieTargets,
   WEEKLY_PACE_SOFT_WARN_KG,
   WEEKLY_PACE_STEP_KG,
 } from '@/domain/goal'
@@ -50,6 +53,7 @@ import {
   formValuesToGoal,
   goalClosedOnEarlyReach,
   goalToFormValues,
+  mealCalorieTargetsFromFormValues,
   resolveWeightForFreshBaseline,
 } from './goalFormMapping'
 import { makeGoalFormSchema, type GoalFormValues } from './goalFormSchema'
@@ -66,6 +70,10 @@ function emptyGoalFormValues(
   return {
     targetWeeklyLoss: '' as unknown as number | undefined,
     dailyCalorieTarget: '' as unknown as number | undefined,
+    mealCalorieBreakfast: '' as unknown as number | undefined,
+    mealCalorieLunch: '' as unknown as number | undefined,
+    mealCalorieSnack: '' as unknown as number | undefined,
+    mealCalorieDinner: '' as unknown as number | undefined,
     dailyProteinTarget: '' as unknown as number | undefined,
     dailyFatTarget: '' as unknown as number | undefined,
     dailyCarbTarget: '' as unknown as number | undefined,
@@ -323,6 +331,8 @@ export function GoalForm({
       shouldValidate: true,
       shouldDirty: true,
     })
+    // #1135 — keep meal budgets aligned when Suggest rewrites daily kcal.
+    syncMealTargetsAfterDailyChange(suggested.calorieTargetKcal)
   }
 
   function applySuggestedTargets() {
@@ -333,6 +343,116 @@ export function GoalForm({
   const calorieTargetRaw = Number(values.dailyCalorieTarget)
   const hasCalorieTarget =
     Number.isFinite(calorieTargetRaw) && calorieTargetRaw > 0
+
+  // #1135 — live sum of the four meal fields for the validate-only hint.
+  const draftMealTargets = mealCalorieTargetsFromFormValues({
+    mealCalorieBreakfast:
+      typeof values.mealCalorieBreakfast === 'number'
+        ? values.mealCalorieBreakfast
+        : undefined,
+    mealCalorieLunch:
+      typeof values.mealCalorieLunch === 'number'
+        ? values.mealCalorieLunch
+        : undefined,
+    mealCalorieSnack:
+      typeof values.mealCalorieSnack === 'number'
+        ? values.mealCalorieSnack
+        : undefined,
+    mealCalorieDinner:
+      typeof values.mealCalorieDinner === 'number'
+        ? values.mealCalorieDinner
+        : undefined,
+  })
+  const anyMealCalorieDrafted = [
+    values.mealCalorieBreakfast,
+    values.mealCalorieLunch,
+    values.mealCalorieSnack,
+    values.mealCalorieDinner,
+  ].some((value) => typeof value === 'number' && Number.isFinite(value))
+  const mealCalorieDraftSum = draftMealTargets
+    ? mealCalorieTargetsSum(draftMealTargets)
+    : null
+
+  function applySuggestedMealCalorieTargets() {
+    if (!hasCalorieTarget) return
+    const suggested = suggestMealCalorieTargets(calorieTargetRaw)
+    setValue('mealCalorieBreakfast', suggested.breakfast, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieLunch', suggested.lunch, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieSnack', suggested.snack, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieDinner', suggested.dinner, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+  }
+
+  function syncMealTargetsAfterDailyChange(nextDailyRaw: unknown) {
+    const nextDaily = Number(nextDailyRaw)
+    const existing = mealCalorieTargetsFromFormValues({
+      mealCalorieBreakfast:
+        typeof values.mealCalorieBreakfast === 'number'
+          ? values.mealCalorieBreakfast
+          : undefined,
+      mealCalorieLunch:
+        typeof values.mealCalorieLunch === 'number'
+          ? values.mealCalorieLunch
+          : undefined,
+      mealCalorieSnack:
+        typeof values.mealCalorieSnack === 'number'
+          ? values.mealCalorieSnack
+          : undefined,
+      mealCalorieDinner:
+        typeof values.mealCalorieDinner === 'number'
+          ? values.mealCalorieDinner
+          : undefined,
+    })
+    if (!Number.isFinite(nextDaily) || nextDaily <= 0) {
+      if (!existing && !anyMealCalorieDrafted) return
+      setValue('mealCalorieBreakfast', undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      setValue('mealCalorieLunch', undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      setValue('mealCalorieSnack', undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      setValue('mealCalorieDinner', undefined, {
+        shouldDirty: true,
+        shouldValidate: true,
+      })
+      return
+    }
+    if (!existing) return
+    const scaled = scaleMealCalorieTargets(existing, nextDaily)
+    setValue('mealCalorieBreakfast', scaled.breakfast, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieLunch', scaled.lunch, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieSnack', scaled.snack, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+    setValue('mealCalorieDinner', scaled.dinner, {
+      shouldDirty: true,
+      shouldValidate: true,
+    })
+  }
 
   // #574 — when calories imply gain/maintenance while pace says loss (or
   // reverse), don't present the pace-based deficit estimate as if they match.
@@ -750,6 +870,40 @@ export function GoalForm({
                 scope="row"
                 className="py-2 pr-4 text-left font-normal text-muted-foreground"
               >
+                {t.goal.mealCalorieTargetsSectionLabel}
+              </th>
+              <td className="py-2 text-right font-medium text-foreground">
+                {displayGoal.mealCalorieTargetsKcal
+                  ? t.goal.mealCalorieTargetsSummary(
+                      formatNumber(
+                        displayGoal.mealCalorieTargetsKcal.breakfast,
+                        locale,
+                        0,
+                      ),
+                      formatNumber(
+                        displayGoal.mealCalorieTargetsKcal.lunch,
+                        locale,
+                        0,
+                      ),
+                      formatNumber(
+                        displayGoal.mealCalorieTargetsKcal.snack,
+                        locale,
+                        0,
+                      ),
+                      formatNumber(
+                        displayGoal.mealCalorieTargetsKcal.dinner,
+                        locale,
+                        0,
+                      ),
+                    )
+                  : t.goal.notSetLabel}
+              </td>
+            </tr>
+            <tr className="border-b border-border">
+              <th
+                scope="row"
+                className="py-2 pr-4 text-left font-normal text-muted-foreground"
+              >
                 {t.goal.dailyProteinTargetLabel}
               </th>
               <td className="py-2 text-right font-medium text-foreground">
@@ -1139,9 +1293,73 @@ export function GoalForm({
         onChange={(event) => {
           markEdited('calories')
           void dailyCalorieTargetRegister.onChange(event)
+          syncMealTargetsAfterDailyChange(parseNumberInput(event.target.value))
         }}
       />
       {renderRecalculateFromField('calories', values.dailyCalorieTarget)}
+
+      {/* #1135 — optional per-meal budgets; must sum to daily when set. */}
+      <div className="flex flex-col gap-3 rounded-xl bg-muted/40 p-3 ring-1 ring-foreground/5">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium text-foreground">
+            {t.goal.mealCalorieTargetsSectionLabel}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {t.goal.mealCalorieTargetsSectionHint}
+          </p>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            disabled={!hasCalorieTarget}
+            onClick={applySuggestedMealCalorieTargets}
+          >
+            {t.goal.suggestMealCalorieTargetsButton}
+          </Button>
+          <p className="text-sm text-muted-foreground">
+            {hasCalorieTarget
+              ? t.goal.suggestMealCalorieTargetsCaveat
+              : t.goal.suggestMealCalorieTargetsNeedDailyHint}
+          </p>
+        </div>
+        <NumberInput
+          label={t.goal.mealCalorieBreakfastLabel}
+          unit={t.dailyEntry.kcalUnit}
+          error={errors.mealCalorieBreakfast?.message}
+          {...register('mealCalorieBreakfast', {
+            setValueAs: parseNumberInput,
+          })}
+        />
+        <NumberInput
+          label={t.goal.mealCalorieLunchLabel}
+          unit={t.dailyEntry.kcalUnit}
+          error={errors.mealCalorieLunch?.message}
+          {...register('mealCalorieLunch', { setValueAs: parseNumberInput })}
+        />
+        <NumberInput
+          label={t.goal.mealCalorieSnackLabel}
+          unit={t.dailyEntry.kcalUnit}
+          error={errors.mealCalorieSnack?.message}
+          {...register('mealCalorieSnack', { setValueAs: parseNumberInput })}
+        />
+        <NumberInput
+          label={t.goal.mealCalorieDinnerLabel}
+          unit={t.dailyEntry.kcalUnit}
+          error={errors.mealCalorieDinner?.message}
+          {...register('mealCalorieDinner', { setValueAs: parseNumberInput })}
+        />
+        {hasCalorieTarget && mealCalorieDraftSum !== null && (
+          <p className="text-sm text-muted-foreground">
+            {t.goal.mealCalorieTargetsSumLabel(
+              formatNumber(mealCalorieDraftSum, locale, 0),
+              formatNumber(calorieTargetRaw, locale, 0),
+            )}
+          </p>
+        )}
+      </div>
 
       {/* #220 — same shape as dailyCalorieTarget above, independent of it. */}
       <NumberInput
