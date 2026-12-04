@@ -151,6 +151,16 @@ _Optional Goals targets for breakfast / lunch / snack / dinner that must sum to 
 
 ---
 
+## Tier 205 — Meal-target carry-forward (2026-12-04)
+
+_Soft carry-forward: unused earlier meal-slot calories (e.g. skipped breakfast) pool into later meals’ remaining/over banners only. Goals targets stay fixed; daily remaining unchanged. Follow-up to #1135–#1137._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | 🔲 Open | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | Display-only; empty earlier slots add to later effective remaining; optional “incl. from breakfast” hint |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
