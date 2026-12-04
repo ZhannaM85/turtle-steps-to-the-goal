@@ -106,3 +106,47 @@ export function mealCalorieProgress(
   if (delta < 0) return { kind: 'over', kcal: -delta }
   return { kind: 'onTarget' }
 }
+
+/** #1140 — unused earlier-slot kcal folded into a later slot's effective target. */
+export type MealSlotCarrySource = { slot: MealSlotKey; kcal: number }
+
+/**
+ * #1140 — display-only soft carry-forward. Goals meal targets stay fixed.
+ * Earlier slots with target > 0 and 0 kcal logged pool into later slots in
+ * `MEAL_CALORIE_TARGET_SLOT_ORDER`. A 0 snack target does not invent carry.
+ */
+export function carryForwardUnusedEarlierMealKcal(
+  targets: MealCalorieTargetsKcal,
+  consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>>,
+  forSlot: MealSlotKey,
+): MealSlotCarrySource[] {
+  const sources: MealSlotCarrySource[] = []
+  for (const slot of MEAL_CALORIE_TARGET_SLOT_ORDER) {
+    if (slot === forSlot) break
+    const slotTarget = targets[slot]
+    if (!(slotTarget > 0)) continue
+    const consumed = Math.round(consumedBySlot[slot] ?? 0)
+    if (consumed === 0) {
+      sources.push({ slot, kcal: slotTarget })
+    }
+  }
+  return sources
+}
+
+/** Own slot target plus unused earlier-slot kcal (#1140). */
+export function effectiveMealSlotTargetKcal(
+  targets: MealCalorieTargetsKcal,
+  consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>>,
+  forSlot: MealSlotKey,
+): { targetKcal: number; carryFrom: MealSlotCarrySource[] } {
+  const carryFrom = carryForwardUnusedEarlierMealKcal(
+    targets,
+    consumedBySlot,
+    forSlot,
+  )
+  const carryKcal = carryFrom.reduce((sum, source) => sum + source.kcal, 0)
+  return {
+    targetKcal: targets[forSlot] + carryKcal,
+    carryFrom,
+  }
+}

@@ -1,6 +1,14 @@
 import { calorieEntryKcal, type CalorieEntry } from '@/domain/dailyEntry'
-import type { MealCalorieProgress, MealCalorieTargetsKcal } from '@/domain/goal'
-import { mealCalorieProgress } from '@/domain/goal'
+import type {
+  MealCalorieProgress,
+  MealCalorieTargetsKcal,
+  MealSlotCarrySource,
+} from '@/domain/goal'
+import {
+  effectiveMealSlotTargetKcal,
+  MEAL_CALORIE_TARGET_SLOT_ORDER,
+  mealCalorieProgress,
+} from '@/domain/goal'
 import type { Dictionary, Locale } from '@/i18n'
 import { formatKcal } from '@/shared/lib/macroDisplay'
 import {
@@ -26,6 +34,18 @@ export function sumSameSlotKcal(
   }, 0)
 }
 
+/** Per-slot kcal logged today (#1140 carry-forward input). */
+export function slotConsumedKcalMap(
+  entries: readonly CalorieEntry[],
+  excludeEntryId?: string,
+): Partial<Record<MealSlotKey, number>> {
+  const map: Partial<Record<MealSlotKey, number>> = {}
+  for (const slot of MEAL_CALORIE_TARGET_SLOT_ORDER) {
+    map[slot] = sumSameSlotKcal(entries, slot, excludeEntryId)
+  }
+  return map
+}
+
 export function mealSlotTargetKcal(
   targets: MealCalorieTargetsKcal | undefined,
   mealLabel: string | number | undefined,
@@ -40,18 +60,53 @@ export function mealSlotTargetKcal(
   return { slot, targetKcal }
 }
 
+/** Locale meal-slot display name for carry hints (#1140). */
+export function mealSlotDisplayName(
+  slot: MealSlotKey,
+  t: Dictionary,
+): string {
+  const index =
+    slot === 'breakfast'
+      ? 0
+      : slot === 'lunch'
+        ? 1
+        : slot === 'dinner'
+          ? 2
+          : 3
+  return t.dailyEntry.defaultMealNamePresets[index] ?? slot
+}
+
+function formatCarryHint(
+  carryFrom: readonly MealSlotCarrySource[],
+  locale: Locale,
+  t: Dictionary,
+): string | null {
+  if (carryFrom.length === 0) return null
+  const parts = carryFrom.map((source) =>
+    t.goal.mealCalorieCarryFromPart(
+      formatKcal(source.kcal, locale, t),
+      mealSlotDisplayName(source.slot, t),
+    ),
+  )
+  return t.goal.mealCalorieCarryIncludedHint(parts.join(', '))
+}
+
 export function formatMealCalorieTargetBanner(
   progress: MealCalorieProgress,
   mealName: string,
   locale: Locale,
   t: Dictionary,
+  carryFrom: readonly MealSlotCarrySource[] = [],
 ): string {
   switch (progress.kind) {
-    case 'remaining':
-      return t.goal.mealCalorieRemainingLabel(
+    case 'remaining': {
+      const base = t.goal.mealCalorieRemainingLabel(
         formatKcal(progress.kcal, locale, t),
         mealName,
       )
+      const hint = formatCarryHint(carryFrom, locale, t)
+      return hint ? `${base} (${hint})` : base
+    }
     case 'over':
       return t.goal.mealCalorieOverLabel(
         formatKcal(progress.kcal, locale, t),
@@ -62,6 +117,33 @@ export function formatMealCalorieTargetBanner(
   }
 }
 
+/**
+ * Resolve slot target including #1140 soft carry-forward from unused
+ * earlier slots. Falls back to the raw slot target when targets are unset.
+ */
+export function resolveMealSlotBannerTarget(
+  targets: MealCalorieTargetsKcal | undefined,
+  mealLabel: string | number | undefined,
+  consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>>,
+): {
+  slot: MealSlotKey
+  targetKcal: number
+  carryFrom: MealSlotCarrySource[]
+} | null {
+  const resolved = mealSlotTargetKcal(targets, mealLabel)
+  if (!resolved || !targets) return null
+  const effective = effectiveMealSlotTargetKcal(
+    targets,
+    consumedBySlot,
+    resolved.slot,
+  )
+  return {
+    slot: resolved.slot,
+    targetKcal: effective.targetKcal,
+    carryFrom: effective.carryFrom,
+  }
+}
+
 export function mealCalorieTargetBannerForConsumed(
   consumedKcal: number,
   targets: MealCalorieTargetsKcal | undefined,
@@ -69,13 +151,19 @@ export function mealCalorieTargetBannerForConsumed(
   mealName: string,
   locale: Locale,
   t: Dictionary,
+  consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>> = {},
 ): string | null {
-  const resolved = mealSlotTargetKcal(targets, mealLabel)
+  const resolved = resolveMealSlotBannerTarget(
+    targets,
+    mealLabel,
+    consumedBySlot,
+  )
   if (!resolved) return null
   return formatMealCalorieTargetBanner(
     mealCalorieProgress(consumedKcal, resolved.targetKcal),
     mealName,
     locale,
     t,
+    resolved.carryFrom,
   )
 }

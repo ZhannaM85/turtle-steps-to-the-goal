@@ -57,6 +57,8 @@ export const goal: GoalDict = {
     mealCalorieOverLabel: (kcal, mealName) =>
       `На ${kcal} больше цели для «${mealName}»`,
     mealCalorieOnTargetLabel: (mealName) => `В цели по «${mealName}»`,
+    mealCalorieCarryFromPart: (kcal, mealName) => `${kcal} с «${mealName}»`,
+    mealCalorieCarryIncludedHint: (parts) => `вкл. ${parts}`,
     dailyProteinTargetLabel: 'Дневная цель по белку',
     dailyProteinTargetHint: 'Необязательно — можно оставить пустым.',
     dailyFatTargetLabel: 'Дневная цель по жирам',

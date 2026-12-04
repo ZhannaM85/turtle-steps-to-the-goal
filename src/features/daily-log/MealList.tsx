@@ -23,7 +23,8 @@ import {
 import { mealCalorieProgress } from '@/domain/goal'
 import {
   formatMealCalorieTargetBanner,
-  mealSlotTargetKcal,
+  resolveMealSlotBannerTarget,
+  slotConsumedKcalMap,
   sumSameSlotKcal,
 } from './mealCalorieTargetBanner'
 import {
@@ -184,6 +185,11 @@ export function MealList({
   const mealsInDisplayOrder = useMemo(
     () => sortCalorieEntriesByLoggedTime(calorieEntries, mealSlotTimes),
     [calorieEntries, mealSlotTimes],
+  )
+  // #1140 — one map for Day cards; Add/Edit overlays recompute with exclude.
+  const slotConsumedBySlot = useMemo(
+    () => slotConsumedKcalMap(calorieEntries),
+    [calorieEntries],
   )
 
   function setCalorieEntries(next: CalorieEntry[]) {
@@ -950,9 +956,10 @@ export function MealList({
                 }
                 {...(() => {
                   const mealName = effectiveMealLabel(t, position, entry.label)
-                  const resolved = mealSlotTargetKcal(
+                  const resolved = resolveMealSlotBannerTarget(
                     mealCalorieTargetsKcal,
                     entry.label,
+                    slotConsumedBySlot,
                   )
                   if (!resolved) {
                     return {
@@ -960,10 +967,7 @@ export function MealList({
                       mealCalorieTargetBannerTone: null,
                     }
                   }
-                  const consumed = sumSameSlotKcal(
-                    calorieEntries,
-                    resolved.slot,
-                  )
+                  const consumed = slotConsumedBySlot[resolved.slot] ?? 0
                   const progress = mealCalorieProgress(
                     consumed,
                     resolved.targetKcal,
@@ -974,6 +978,7 @@ export function MealList({
                       mealName,
                       locale,
                       t,
+                      resolved.carryFrom,
                     ),
                     mealCalorieTargetBannerTone: progress.kind,
                   }
@@ -1033,6 +1038,10 @@ export function MealList({
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
             mealSlotKeyForLabel(editingMeal.label),
+            editingMealId,
+          )}
+          slotConsumedExcludingCurrent={slotConsumedKcalMap(
+            calorieEntries,
             editingMealId,
           )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(editingMealId)}
@@ -1133,6 +1142,10 @@ export function MealList({
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
             mealSlotKeyForLabel(inProgressMeal?.label ?? newMealLabel),
+            inProgressMealId ?? undefined,
+          )}
+          slotConsumedExcludingCurrent={slotConsumedKcalMap(
+            calorieEntries,
             inProgressMealId ?? undefined,
           )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(inProgressMealId)}

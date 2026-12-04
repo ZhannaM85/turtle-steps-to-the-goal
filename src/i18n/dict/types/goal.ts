@@ -54,6 +54,9 @@ export interface GoalDict {
     mealCalorieRemainingLabel: (kcal: string, mealName: string) => string
     mealCalorieOverLabel: (kcal: string, mealName: string) => string
     mealCalorieOnTargetLabel: (mealName: string) => string
+    /** #1140 — soft carry hint on remaining lines only. */
+    mealCalorieCarryFromPart: (kcal: string, mealName: string) => string
+    mealCalorieCarryIncludedHint: (parts: string) => string
     /** #220 — same shape/reasoning as dailyCalorieTarget above, an
      * independent optional field. */
     dailyProteinTargetLabel: string

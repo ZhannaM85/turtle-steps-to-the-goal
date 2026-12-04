@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  carryForwardUnusedEarlierMealKcal,
+  effectiveMealSlotTargetKcal,
   mealCalorieProgress,
   mealCalorieTargetsSum,
   scaleMealCalorieTargets,
@@ -49,5 +51,75 @@ describe('mealCalorieProgress (#1136/#1137)', () => {
     })
     expect(mealCalorieProgress(600, 500)).toEqual({ kind: 'over', kcal: 100 })
     expect(mealCalorieProgress(500, 500)).toEqual({ kind: 'onTarget' })
+  })
+})
+
+describe('effectiveMealSlotTargetKcal (#1140)', () => {
+  const targets = {
+    breakfast: 300,
+    lunch: 490,
+    snack: 0,
+    dinner: 280,
+  }
+
+  it('adds skipped breakfast into lunch remaining', () => {
+    const { targetKcal, carryFrom } = effectiveMealSlotTargetKcal(
+      targets,
+      { breakfast: 0, lunch: 0 },
+      'lunch',
+    )
+    expect(carryFrom).toEqual([{ slot: 'breakfast', kcal: 300 }])
+    expect(targetKcal).toBe(790)
+    expect(mealCalorieProgress(0, targetKcal)).toEqual({
+      kind: 'remaining',
+      kcal: 790,
+    })
+  })
+
+  it('leaves lunch at its own target when breakfast was eaten', () => {
+    const { targetKcal, carryFrom } = effectiveMealSlotTargetKcal(
+      targets,
+      { breakfast: 250, lunch: 100 },
+      'lunch',
+    )
+    expect(carryFrom).toEqual([])
+    expect(targetKcal).toBe(490)
+  })
+
+  it('does not invent carry from a 0 snack target', () => {
+    expect(
+      carryForwardUnusedEarlierMealKcal(
+        targets,
+        { breakfast: 300, lunch: 490, snack: 0 },
+        'dinner',
+      ),
+    ).toEqual([])
+  })
+
+  it('reports over against the effective budget after carry', () => {
+    const { targetKcal } = effectiveMealSlotTargetKcal(
+      targets,
+      { breakfast: 0 },
+      'lunch',
+    )
+    expect(mealCalorieProgress(900, targetKcal)).toEqual({
+      kind: 'over',
+      kcal: 110,
+    })
+  })
+
+  it('pools several unused earlier slots into dinner', () => {
+    const withSnack = { ...targets, snack: 210 }
+    const { targetKcal, carryFrom } = effectiveMealSlotTargetKcal(
+      withSnack,
+      { breakfast: 0, lunch: 0, snack: 0 },
+      'dinner',
+    )
+    expect(carryFrom).toEqual([
+      { slot: 'breakfast', kcal: 300 },
+      { slot: 'lunch', kcal: 490 },
+      { slot: 'snack', kcal: 210 },
+    ])
+    expect(targetKcal).toBe(1280)
   })
 })

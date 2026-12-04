@@ -6,8 +6,13 @@ export {
   mealCalorieTargetsSum,
   scaleMealCalorieTargets,
   mealCalorieProgress,
+  carryForwardUnusedEarlierMealKcal,
+  effectiveMealSlotTargetKcal,
 } from './mealCalorieTargets'
-export type { MealCalorieProgress } from './mealCalorieTargets'
+export type {
+  MealCalorieProgress,
+  MealSlotCarrySource,
+} from './mealCalorieTargets'
 export type { GoalRepository } from './GoalRepository'
 export {
   estimatedDailyCalorieDeficitKcal,

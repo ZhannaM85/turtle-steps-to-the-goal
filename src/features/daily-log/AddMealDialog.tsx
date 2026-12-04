@@ -14,9 +14,10 @@ import {
   useRecipeStore,
 } from '@/stores'
 import { mealCalorieProgress } from '@/domain/goal'
+import type { MealSlotKey } from '@/shared/lib/mealLabel'
 import {
   formatMealCalorieTargetBanner,
-  mealSlotTargetKcal,
+  resolveMealSlotBannerTarget,
 } from './mealCalorieTargetBanner'
 import { mealTotalsSoFar } from './addMealDialogPreviews'
 import { cn } from '@/shared/lib/utils'
@@ -81,6 +82,8 @@ export interface AddMealDialogProps {
   dailyCalorieTargetKcal?: number
   /** #1137 — kcal already logged in other meals of this meal's slot. */
   sameSlotOtherMealsKcal?: number
+  /** #1140 — per-slot kcal today excluding the meal being edited/added. */
+  slotConsumedExcludingCurrent?: Partial<Record<MealSlotKey, number>>
   alreadySatisfiedFactIds?: NutritionFactId[]
 }
 
@@ -113,6 +116,7 @@ export function AddMealDialog({
   todayTotals,
   dailyCalorieTargetKcal,
   sameSlotOtherMealsKcal = 0,
+  slotConsumedExcludingCurrent = {},
   alreadySatisfiedFactIds,
 }: AddMealDialogProps) {
   const t = useTranslation()
@@ -210,9 +214,10 @@ export function AddMealDialog({
     t,
     locale,
   })
-  const mealSlotResolved = mealSlotTargetKcal(
+  const mealSlotResolved = resolveMealSlotBannerTarget(
     mealCalorieTargetsKcal,
     mealLabel,
+    slotConsumedExcludingCurrent,
   )
   const mealSlotProgress = mealSlotResolved
     ? mealCalorieProgress(
@@ -220,14 +225,16 @@ export function AddMealDialog({
         mealSlotResolved.targetKcal,
       )
     : null
-  const mealCalorieTargetPreview = mealSlotProgress
-    ? formatMealCalorieTargetBanner(
-        mealSlotProgress,
-        mealLabel,
-        locale,
-        t,
-      )
-    : null
+  const mealCalorieTargetPreview =
+    mealSlotResolved && mealSlotProgress
+      ? formatMealCalorieTargetBanner(
+          mealSlotProgress,
+          mealLabel,
+          locale,
+          t,
+          mealSlotResolved.carryFrom,
+        )
+      : null
   const mealCalorieTargetPreviewTone = mealSlotProgress?.kind ?? null
   const compositionActions = useMealCompositionActions(
     catalog.mealItems,

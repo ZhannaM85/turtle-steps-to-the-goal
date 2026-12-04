@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1109,
+    issue: 1140,
+    date: '2026-12-04T20:01:01.839Z',
+    en: 'If you skip an earlier meal, its unused calories quietly roll into later meal remaining lines — Goals targets stay the same.',
+    ru: 'Если вы пропускаете более ранний приём, его неиспользованные калории тихо переносятся в остаток на более поздние приёмы — цели в «Цели» не меняются.',
+  },
+  {
     version: 1108,
     issue: 1142,
     date: '2026-12-04T19:58:29.360Z',
