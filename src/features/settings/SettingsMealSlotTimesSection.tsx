@@ -13,13 +13,26 @@ import { Label } from '@/shared/ui/label'
 import { TimeInput } from '@/shared/ui/time-input'
 import { SettingsPinnableCard } from './SettingsPinnableCard'
 
+const SLOT_ROWS = [
+  ['breakfast', 0],
+  ['lunch', 1],
+  ['snack', 3],
+  ['dinner', 2],
+] as const
+
 export function SettingsMealSlotTimesSection() {
   const t = useTranslation()
   const mealSlotDefaultTimes = useMealSlotDefaultTimesStore(
     (state) => state.times,
   )
+  const mealSlotIntervals = useMealSlotDefaultTimesStore(
+    (state) => state.intervals,
+  )
   const setMealSlotTime = useMealSlotDefaultTimesStore(
     (state) => state.setSlotTime,
+  )
+  const setMealSlotInterval = useMealSlotDefaultTimesStore(
+    (state) => state.setSlotInterval,
   )
   const [slotApplyConfirmCount, setSlotApplyConfirmCount] = useState<
     number | null
@@ -65,33 +78,75 @@ export function SettingsMealSlotTimesSection() {
         <span className="text-sm text-muted-foreground">
           {t.settings.mealSlotDefaultTimesDescription}
         </span>
-        <div className="flex flex-col gap-3">
-          {(
-            [
-              ['breakfast', t.dailyEntry.defaultMealNamePresets[0]],
-              ['lunch', t.dailyEntry.defaultMealNamePresets[1]],
-              ['snack', t.dailyEntry.defaultMealNamePresets[3]],
-              ['dinner', t.dailyEntry.defaultMealNamePresets[2]],
-            ] as const
-          ).map(([slot, label]) => (
-            <div key={slot} className="flex flex-col gap-1.5">
-              <Label htmlFor={`settings-meal-slot-${slot}`}>{label}</Label>
-              <TimeInput
-                id={`settings-meal-slot-${slot}`}
-                aria-label={label}
-                value={mealSlotDefaultTimes[slot]}
-                onFocus={() => {
-                  slotFocusValueRef.current[slot] = mealSlotDefaultTimes[slot]
-                }}
-                onChange={(e) => setMealSlotTime(slot, e.target.value)}
-                onBlur={(e) => {
-                  const previous = slotFocusValueRef.current[slot] ?? ''
-                  void offerApplySlotDefaults(previous, e.target.value)
-                }}
-                className="w-32"
-              />
-            </div>
-          ))}
+        <div className="flex flex-col gap-4">
+          {SLOT_ROWS.map(([slot, presetIndex]) => {
+            const label = t.dailyEntry.defaultMealNamePresets[presetIndex]
+            const interval = mealSlotIntervals[slot]
+            const intervalInvalid =
+              interval.from !== '' &&
+              interval.to !== '' &&
+              interval.to < interval.from
+            return (
+              <div key={slot} className="flex flex-col gap-2">
+                <p className="text-sm font-medium text-foreground">{label}</p>
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`settings-meal-slot-${slot}-from`}>
+                      {t.settings.mealSlotIntervalFromLabel}
+                    </Label>
+                    <TimeInput
+                      id={`settings-meal-slot-${slot}-from`}
+                      aria-label={`${label} ${t.settings.mealSlotIntervalFromLabel}`}
+                      value={interval.from}
+                      onChange={(e) =>
+                        setMealSlotInterval(slot, { from: e.target.value })
+                      }
+                      className="w-32"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`settings-meal-slot-${slot}-to`}>
+                      {t.settings.mealSlotIntervalToLabel}
+                    </Label>
+                    <TimeInput
+                      id={`settings-meal-slot-${slot}-to`}
+                      aria-label={`${label} ${t.settings.mealSlotIntervalToLabel}`}
+                      value={interval.to}
+                      onChange={(e) =>
+                        setMealSlotInterval(slot, { to: e.target.value })
+                      }
+                      className="w-32"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor={`settings-meal-slot-${slot}`}>
+                      {t.settings.mealSlotImportDefaultLabel}
+                    </Label>
+                    <TimeInput
+                      id={`settings-meal-slot-${slot}`}
+                      aria-label={`${label} ${t.settings.mealSlotImportDefaultLabel}`}
+                      value={mealSlotDefaultTimes[slot]}
+                      onFocus={() => {
+                        slotFocusValueRef.current[slot] =
+                          mealSlotDefaultTimes[slot]
+                      }}
+                      onChange={(e) => setMealSlotTime(slot, e.target.value)}
+                      onBlur={(e) => {
+                        const previous = slotFocusValueRef.current[slot] ?? ''
+                        void offerApplySlotDefaults(previous, e.target.value)
+                      }}
+                      className="w-32"
+                    />
+                  </div>
+                </div>
+                {intervalInvalid && (
+                  <p className="text-sm text-destructive" role="status">
+                    {t.settings.mealSlotIntervalInvalidLabel}
+                  </p>
+                )}
+              </div>
+            )
+          })}
         </div>
         {slotApplyConfirmCount !== null && (
           <div

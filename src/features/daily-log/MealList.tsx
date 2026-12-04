@@ -171,6 +171,9 @@ export function MealList({
     (state) => state.goal?.mealCalorieTargetsKcal,
   )
   const mealSlotTimes = useMealSlotDefaultTimesStore((state) => state.times)
+  const mealSlotIntervals = useMealSlotDefaultTimesStore(
+    (state) => state.intervals,
+  )
   // #692 — opt-in; off by default so the full-width control doesn't
   // dominate empty days for people who rarely use it.
   const copyYesterdayMealsEnabled = useCopyYesterdayMealsActive()
@@ -340,7 +343,7 @@ export function MealList({
     // still offers the user's saved templates for a manual choice.
     setNewMealLabel(
       customMealLabelOrUndefined(
-        suggestedMealLabelForTime(t, time),
+        suggestedMealLabelForTime(t, time, mealSlotIntervals),
         calorieEntries.length + 1,
         t,
       ),
@@ -704,7 +707,11 @@ export function MealList({
     setNewMealTime(value)
     const refreshLabel = value !== '' && newMealNameIsAutomatic.current
     const label = refreshLabel
-      ? customMealLabelOrUndefined(suggestedMealLabelForTime(t, value), newMealPosition, t)
+      ? customMealLabelOrUndefined(
+          suggestedMealLabelForTime(t, value, mealSlotIntervals),
+          newMealPosition,
+          t,
+        )
       : newMealLabel
     if (refreshLabel) setNewMealLabel(label)
     if (!inProgressMealId) return

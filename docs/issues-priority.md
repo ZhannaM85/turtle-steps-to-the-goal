@@ -158,7 +158,7 @@ _Soft carry-forward of unused earlier meal-slot calories into later banners (#11
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | 🔍 Pending validation | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | `effectiveMealSlotTargetKcal` + remaining “incl. from …” hint; Goals targets unchanged |
-| [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | 🔲 Open | Settings: meal time intervals; Add meal suggests from those intervals | From–to per breakfast/lunch/snack/dinner on Settings meal-times card; replace hardcoded hour bands in `suggestedMealLabelForTime` |
+| [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | 🔍 Pending validation | Settings: meal time intervals; Add meal suggests from those intervals | From–to intervals + import-default clocks; `suggestedMealLabelForTime` uses intervals (overlap = slot order; gap = nearest; night-food outside) |
 | [#1142](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1142) | 🔍 Pending validation | Second meal in the same slot/interval: shared calorie budget and quiet remaining/over only | Shared via `sumSameSlotKcal` (#1136/#1137); regression tests lock two-lunch remaining; no block / merge prompt |
 
 ---

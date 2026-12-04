@@ -391,9 +391,13 @@ export interface SettingsDict {
     weekStartDescription: string
     weekStartMonday: string
     weekStartFirstEntry: string
-    /** #588 — remembered Breakfast/Lunch/Snack/Dinner clocks for imports. */
+    /** #588 / #1141 — meal intervals for Add-meal suggest + import clocks. */
     mealSlotDefaultTimesLabel: string
     mealSlotDefaultTimesDescription: string
+    mealSlotIntervalFromLabel: string
+    mealSlotIntervalToLabel: string
+    mealSlotImportDefaultLabel: string
+    mealSlotIntervalInvalidLabel: string
     /** #595 — confirm applying edited defaults to existing untimed meals. */
     mealSlotApplyConfirmLabel: (count: number) => string
     mealSlotApplyConfirmYes: string

@@ -66,6 +66,9 @@ function sectionLabels(card: SettingsCardKey, dict: Dictionary): string[] {
       return [
         s.mealSlotDefaultTimesLabel,
         s.mealSlotDefaultTimesDescription,
+        s.mealSlotIntervalFromLabel,
+        s.mealSlotIntervalToLabel,
+        s.mealSlotImportDefaultLabel,
         ...dict.dailyEntry.defaultMealNamePresets,
       ]
     case 'language':

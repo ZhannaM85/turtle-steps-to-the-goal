@@ -19,6 +19,14 @@ export const settingsPreferencesSchema = z
         dinner: z.string(),
       })
       .optional(),
+    mealSlotIntervals: z
+      .object({
+        breakfast: z.object({ from: z.string(), to: z.string() }),
+        lunch: z.object({ from: z.string(), to: z.string() }),
+        snack: z.object({ from: z.string(), to: z.string() }),
+        dinner: z.object({ from: z.string(), to: z.string() }),
+      })
+      .optional(),
     micronutrients: z
       .object({
         sodium: z.boolean().optional(),

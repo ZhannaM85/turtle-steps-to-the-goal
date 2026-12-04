@@ -368,7 +368,11 @@ export const settings: SettingsDict = {
     weekStartFirstEntry: 'День первой записи',
     mealSlotDefaultTimesLabel: 'Время приёмов пищи по умолчанию',
     mealSlotDefaultTimesDescription:
-      'Используется при импорте приёмов пищи с меткой Завтрак/Обед/Перекус/Ужин без времени на часах (например, MyFitnessPal). Эти же значения можно задать во время импорта.',
+      'Задайте, когда обычно бывает каждый приём (с–по), чтобы «Добавить приём» предлагал нужное название. Отдельное время для импорта проставляет Завтрак/Обед/Перекус/Ужин, если в файле нет часов (например, MyFitnessPal).',
+    mealSlotIntervalFromLabel: 'С',
+    mealSlotIntervalToLabel: 'По',
+    mealSlotImportDefaultLabel: 'Для импорта',
+    mealSlotIntervalInvalidLabel: 'Время «по» должно быть не раньше времени «с».',
     mealSlotApplyConfirmLabel: (count) =>
       count === 1
         ? 'Применить это время к 1 существующему приёму пищи без времени?'

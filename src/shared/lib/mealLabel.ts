@@ -3,13 +3,109 @@ import { getDictionary, type Dictionary, type Locale } from '@/i18n'
 
 const ALL_LOCALES: Locale[] = ['en', 'ru']
 
-/** #1093 — new-meal suggestions use the device's local clock, independent
- * of meal position or names already logged. Existing meal labels are untouched. */
-export function suggestedMealLabelForTime(t: Dictionary, time: string): string {
-  const hour = Number(time.split(':')[0])
-  if (hour < 5 || hour >= 23) return t.dailyEntry.nightFoodCardTitle
-  const index = hour < 11 ? 0 : hour < 15 ? 1 : hour < 19 ? 3 : 2
-  return t.dailyEntry.defaultMealNamePresets[index]
+/** #580/#588 — the four named meal slots that get a default clock time. */
+export type MealSlotKey = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+
+function timeToMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+
+/** #1141 — from–to window when a meal slot “is happening” for name suggest. */
+export type MealSlotInterval = { from: string; to: string }
+export type MealSlotIntervals = Record<MealSlotKey, MealSlotInterval>
+
+/**
+ * #1141 builtins match the former hard-coded hour bands in
+ * `suggestedMealLabelForTime` (breakfast <11, lunch <15, snack <19,
+ * dinner until night-food). Import default clocks stay separate
+ * (`BUILTIN_MEAL_SLOT_DEFAULT_TIMES`).
+ */
+export const BUILTIN_MEAL_SLOT_INTERVALS: MealSlotIntervals = {
+  breakfast: { from: '05:00', to: '10:59' },
+  lunch: { from: '11:00', to: '14:59' },
+  snack: { from: '15:00', to: '18:59' },
+  dinner: { from: '19:00', to: '22:59' },
+}
+
+/** Stable overlap / nearest order (#1141) — breakfast → lunch → snack → dinner. */
+export const MEAL_SLOT_INTERVAL_ORDER: readonly MealSlotKey[] = [
+  'breakfast',
+  'lunch',
+  'snack',
+  'dinner',
+] as const
+
+function mealSlotPresetIndex(slot: MealSlotKey): number {
+  return slot === 'breakfast' ? 0 : slot === 'lunch' ? 1 : slot === 'dinner' ? 2 : 3
+}
+
+function intervalContainsMinutes(
+  interval: MealSlotInterval,
+  minutes: number,
+): boolean {
+  const from = timeToMinutes(interval.from)
+  const to = timeToMinutes(interval.to)
+  if (!(to >= from)) return false // overnight not supported in v1
+  return minutes >= from && minutes <= to
+}
+
+function distanceToIntervalMinutes(
+  interval: MealSlotInterval,
+  minutes: number,
+): number | null {
+  const from = timeToMinutes(interval.from)
+  const to = timeToMinutes(interval.to)
+  if (!(to >= from)) return null
+  if (minutes < from) return from - minutes
+  if (minutes > to) return minutes - to
+  return 0
+}
+
+/**
+ * #1141 — which slot owns `time` under configured intervals.
+ * Contained match wins (first in `MEAL_SLOT_INTERVAL_ORDER` on overlap).
+ * Gaps use the nearest interval; classic night hours with no match stay
+ * night-food.
+ */
+export function suggestedMealSlotForTime(
+  time: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+): MealSlotKey | 'nightFood' {
+  const minutes = timeToMinutes(time)
+  for (const slot of MEAL_SLOT_INTERVAL_ORDER) {
+    if (intervalContainsMinutes(intervals[slot], minutes)) return slot
+  }
+  const hour = Math.floor(minutes / 60)
+  if (hour < 5 || hour >= 23) return 'nightFood'
+
+  let best: { slot: MealSlotKey; distance: number } | null = null
+  for (const slot of MEAL_SLOT_INTERVAL_ORDER) {
+    const distance = distanceToIntervalMinutes(intervals[slot], minutes)
+    if (distance == null) continue
+    if (!best || distance < best.distance) {
+      best = { slot, distance }
+    }
+  }
+  return best?.slot ?? 'nightFood'
+}
+
+/**
+ * #1093 / #1141 — new-meal suggestions use the device's local clock against
+ * Settings meal intervals (builtin bands when unset). Existing meal labels
+ * are untouched.
+ */
+export function suggestedMealLabelForTime(
+  t: Dictionary,
+  time: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+): string {
+  const slot = suggestedMealSlotForTime(time, intervals)
+  if (slot === 'nightFood') return t.dailyEntry.nightFoodCardTitle
+  return (
+    t.dailyEntry.defaultMealNamePresets[mealSlotPresetIndex(slot)] ??
+    t.dailyEntry.nightFoodCardTitle
+  )
 }
 
 /**
@@ -181,9 +277,6 @@ export function nextUnusedMealTemplate(
   return undefined
 }
 
-/** #580/#588 — the four named meal slots that get a default clock time. */
-export type MealSlotKey = 'breakfast' | 'lunch' | 'dinner' | 'snack'
-
 export type MealSlotDefaultTimes = Record<MealSlotKey, string>
 
 /**
@@ -246,11 +339,6 @@ export function effectiveTimeEaten(
 ): string | undefined {
   void _slotTimes // Preserve existing call sites while ignoring slot defaults.
   return meal.timeEaten || undefined
-}
-
-function timeToMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(':').map(Number)
-  return h * 60 + m
 }
 
 /**

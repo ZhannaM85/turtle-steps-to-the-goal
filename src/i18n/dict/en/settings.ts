@@ -366,7 +366,11 @@ export const settings: SettingsDict = {
     weekStartFirstEntry: 'Day of my first entry',
     mealSlotDefaultTimesLabel: 'Default meal times',
     mealSlotDefaultTimesDescription:
-      'Used when importing meals that have a Breakfast/Lunch/Snack/Dinner label but no clock time (e.g. MyFitnessPal). You can also set these during import.',
+      'Set when each meal usually happens (from–to) so Add meal can suggest the right name. The separate import default stamps Breakfast/Lunch/Snack/Dinner meals that arrive without a clock (e.g. MyFitnessPal).',
+    mealSlotIntervalFromLabel: 'From',
+    mealSlotIntervalToLabel: 'To',
+    mealSlotImportDefaultLabel: 'Import default',
+    mealSlotIntervalInvalidLabel: 'End time must be the same as or after the start time.',
     mealSlotApplyConfirmLabel: (count) =>
       count === 1
         ? 'Apply these times to 1 existing meal that has no clock time?'

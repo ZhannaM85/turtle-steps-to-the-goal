@@ -9,7 +9,10 @@ import type { CalorieEntry, DailyEntry } from '@/domain/dailyEntry'
 import { elapsedParts, resolveLastMealInstant } from '@/domain/stats'
 import { db } from '@/infrastructure/persistence/indexeddb'
 import { useCopyYesterdayMealsStore, useEatingReasonTrackingStore, useMealItemStore, useMealKcalVsYesterdayStore, useMealLabelPresetStore, useMealSlotDefaultTimesStore, useNutritionFactsStore, useRecipeStore, useSinceLastMealTimerStore } from '@/stores'
-import { BUILTIN_MEAL_SLOT_DEFAULT_TIMES } from '@/shared/lib/mealLabel'
+import {
+  BUILTIN_MEAL_SLOT_DEFAULT_TIMES,
+  BUILTIN_MEAL_SLOT_INTERVALS,
+} from '@/shared/lib/mealLabel'
 import { MealList } from './MealList'
 import { openAddMealAction } from './openAddMealAction'
 
@@ -66,6 +69,12 @@ beforeEach(async () => {
   useMealLabelPresetStore.setState({ presets: [] })
   useMealSlotDefaultTimesStore.setState({
     times: { ...BUILTIN_MEAL_SLOT_DEFAULT_TIMES },
+    intervals: {
+      breakfast: { ...BUILTIN_MEAL_SLOT_INTERVALS.breakfast },
+      lunch: { ...BUILTIN_MEAL_SLOT_INTERVALS.lunch },
+      snack: { ...BUILTIN_MEAL_SLOT_INTERVALS.snack },
+      dinner: { ...BUILTIN_MEAL_SLOT_INTERVALS.dinner },
+    },
   })
   localStorage.clear()
   // #201 made the add row's default collapsed state depend on whether

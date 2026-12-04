@@ -33,6 +33,9 @@ export function collectSettingsPreferences(): ExportSettingsPreferences {
     mealSlotDefaultTimes: {
       ...useMealSlotDefaultTimesStore.getState().times,
     },
+    mealSlotIntervals: {
+      ...useMealSlotDefaultTimesStore.getState().intervals,
+    },
     ...collectPortableDayToggles(),
     micronutrients: {
       ...useMicronutrientTrackingStore.getState().tracked,
@@ -92,6 +95,11 @@ export function applySettingsPreferences(
     useMealSlotDefaultTimesStore
       .getState()
       .setTimes(settings.mealSlotDefaultTimes)
+  }
+  if (settings.mealSlotIntervals) {
+    useMealSlotDefaultTimesStore
+      .getState()
+      .setIntervals(settings.mealSlotIntervals)
   }
   applyPortableDayToggles(settings)
   if (settings.micronutrients) {

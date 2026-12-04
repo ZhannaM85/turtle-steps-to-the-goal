@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1110,
+    issue: 1141,
+    date: '2026-12-04T20:05:08.194Z',
+    en: 'In Settings you can set a from–to time window for each meal, and Add meal suggests the matching name from those windows.',
+    ru: 'В настройках можно задать интервал «с–по» для каждого приёма пищи, и «Добавить приём» предлагает название по этим окнам.',
+  },
+  {
     version: 1109,
     issue: 1140,
     date: '2026-12-04T20:01:01.839Z',

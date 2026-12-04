@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getDictionary } from '@/i18n'
 import {
+  BUILTIN_MEAL_SLOT_INTERVALS,
   defaultTimeEatenForMealLabel,
   editableMealLabel,
   effectiveMealLabel,
@@ -12,6 +13,7 @@ import {
   seedAddMealLabelFromPrevious,
   sortCalorieEntriesByLoggedTime,
   suggestedMealLabelForTime,
+  type MealSlotIntervals,
 } from './mealLabel'
 
 describe('mealLabel helpers', () => {
@@ -32,9 +34,23 @@ describe('mealLabel helpers', () => {
     ['22:59', 'Dinner', 'Ужин'],
     ['23:00', 'Night food', 'Ночная еда'],
     ['23:59', 'Night food', 'Ночная еда'],
-  ])('suggests a meal name at %s in both languages (#1093)', (time, english, russian) => {
+  ])('suggests a meal name at %s in both languages (#1093/#1141 builtins)', (time, english, russian) => {
     expect(suggestedMealLabelForTime(en, time)).toBe(english)
     expect(suggestedMealLabelForTime(ru, time)).toBe(russian)
+  })
+
+  it('suggests from Settings intervals instead of hard-coded bands (#1141)', () => {
+    const intervals: MealSlotIntervals = {
+      ...BUILTIN_MEAL_SLOT_INTERVALS,
+      breakfast: { from: '12:00', to: '14:59' },
+      lunch: { from: '15:00', to: '17:59' },
+      snack: { from: '18:00', to: '20:59' },
+      dinner: { from: '21:00', to: '22:59' },
+    }
+    expect(suggestedMealLabelForTime(en, '15:24', intervals)).toBe('Lunch')
+    expect(suggestedMealLabelForTime(ru, '15:24', intervals)).toBe('Обед')
+    expect(suggestedMealLabelForTime(en, '12:30', intervals)).toBe('Breakfast')
+    expect(suggestedMealLabelForTime(en, '18:30', intervals)).toBe('Snack')
   })
 
   it('effectiveMealLabel falls back for unset or blank custom labels (#141/#568)', () => {
