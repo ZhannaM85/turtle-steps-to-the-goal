@@ -151,13 +151,14 @@ _Optional Goals targets for breakfast / lunch / snack / dinner that must sum to 
 
 ---
 
-## Tier 205 — Meal-target carry-forward (2026-12-04)
+## Tier 205 — Meal feedback (2026-12-04)
 
-_Soft carry-forward: unused earlier meal-slot calories (e.g. skipped breakfast) pool into later meals’ remaining/over banners only. Goals targets stay fixed; daily remaining unchanged. Follow-up to #1135–#1137._
+_Soft carry-forward of unused earlier meal-slot calories into later banners (#1140). Also: Add meal name suggestion should follow Settings default meal times, not fixed hour bands (#1141)._
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | 🔲 Open | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | Display-only; empty earlier slots add to later effective remaining; optional “incl. from breakfast” hint |
+| [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | 🔲 Open | Add meal: suggest meal name from Settings default meal times, not fixed hour bands | 15:24 → Snack today because hardcoded `<15` lunch / `<19` snack; ignores Lunch 15:00 / Snack 18:00 |
 
 ---
 
