@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1108,
+    issue: 1142,
+    date: '2026-12-04T19:58:29.360Z',
+    en: 'If you log a second lunch or another meal in the same slot, both share that meal’s calorie target — the quiet remaining line updates from the combined total.',
+    ru: 'Если вы записываете второй обед или ещё один приём в том же слоте, оба делят одну цель по калориям — тихая строка остатка обновляется по сумме.',
+  },
+  {
     version: 1107,
     issue: 1137,
     date: '2026-12-02T18:30:00.000Z',

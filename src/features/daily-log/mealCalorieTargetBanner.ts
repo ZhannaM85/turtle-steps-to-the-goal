@@ -8,7 +8,11 @@ import {
   type MealSlotKey,
 } from '@/shared/lib/mealLabel'
 
-/** Sum kcal for every meal whose label maps to `slot` (#1136/#1137). */
+/**
+ * Sum kcal for every meal whose label maps to `slot` (#1136/#1137/#1142).
+ * A second sitting in the same slot (e.g. two lunches) shares one budget —
+ * remaining/over banners use this total; never a fresh target per sitting.
+ */
 export function sumSameSlotKcal(
   entries: readonly CalorieEntry[],
   slot: MealSlotKey | undefined,
