@@ -153,12 +153,13 @@ _Optional Goals targets for breakfast / lunch / snack / dinner that must sum to 
 
 ## Tier 205 — Meal feedback (2026-12-04)
 
-_Soft carry-forward of unused earlier meal-slot calories into later banners (#1140). Settings meal-time **intervals** per slot; Add meal suggests from those intervals (#1141)._
+_Soft carry-forward of unused earlier meal-slot calories into later banners (#1140). Settings meal-time **intervals** (#1141). Second meal in the same slot/interval shares one budget; quiet remaining/over only (#1142)._
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | 🔲 Open | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | Display-only; empty earlier slots add to later effective remaining; optional “incl. from breakfast” hint |
 | [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | 🔲 Open | Settings: meal time intervals; Add meal suggests from those intervals | From–to per breakfast/lunch/snack/dinner on Settings meal-times card; replace hardcoded hour bands in `suggestedMealLabelForTime` |
+| [#1142](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1142) | 🔲 Open | Second meal in the same slot/interval: shared calorie budget and quiet remaining/over only | No block / no merge prompt in v1; both lunches drain one lunch target |
 
 ---
 
