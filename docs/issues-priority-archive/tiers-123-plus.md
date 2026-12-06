@@ -1260,4 +1260,5 @@ _Closed rows only. Open / pending items stay in the active file._
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1135](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1135) | ✅ Done | Goals: per-meal calorie targets that sum to the daily goal, with Suggest | Confirmed on-device 2026-12-06. Goal fields + Suggest 30/35/15/20; must sum to daily; validate-only edit UX. |
+| [#1136](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1136) | ✅ Done | Day: show remaining or over calories per meal against meal targets | Confirmed on-device 2026-12-06. Quiet remaining/over line on meal card (slot-shared totals). |
 
