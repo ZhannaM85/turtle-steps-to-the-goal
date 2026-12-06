@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1112,
+    issue: 1144,
+    date: '2026-12-06T17:30:00.000Z',
+    en: 'When you change meal time windows in Settings, Day retitles timed Breakfast/Lunch/Snack/Dinner meals that still match the old default windows.',
+    ru: 'Если вы меняете окна приёмов в настройках, на «День» названия Завтрак/Обед/Перекус/Ужин у приёмов со временем обновляются, когда имя ещё совпадало со старыми окнами по умолчанию.',
+  },
+  {
     version: 1111,
     issue: 1143,
     date: '2026-12-06T17:29:00.000Z',

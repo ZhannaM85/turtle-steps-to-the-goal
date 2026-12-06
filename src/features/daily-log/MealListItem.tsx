@@ -27,7 +27,7 @@ import {
   macrosSummaryTextCompact,
   macrosSummaryTextCompactWithCalories,
 } from '@/shared/lib/macroDisplay'
-import { effectiveMealLabel, effectiveTimeEaten } from '@/shared/lib/mealLabel'
+import { displayMealLabel, effectiveTimeEaten } from '@/shared/lib/mealLabel'
 import { normalizeTextSpaces } from '@/shared/lib/normalizeTextSpaces'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -119,6 +119,9 @@ export function MealListItem({
   onCancelDelete,
 }: MealListItemProps) {
   const mealSlotTimes = useMealSlotDefaultTimesStore((state) => state.times)
+  const mealSlotIntervals = useMealSlotDefaultTimesStore(
+    (state) => state.intervals,
+  )
   const builtinLabelOverrides = useEatingReasonTrackingStore(
     (state) => state.builtinLabelOverrides,
   )
@@ -180,7 +183,13 @@ export function MealListItem({
        * totals line below. */}
       <div className="flex min-w-0 items-start justify-between gap-2">
         <p className="min-w-0 flex-1 text-lg font-medium">
-          {effectiveMealLabel(t, position, entry.label)}
+          {displayMealLabel(
+            t,
+            position,
+            entry.label,
+            entry.timeEaten,
+            mealSlotIntervals,
+          )}
         </p>
         {effectiveTimeEaten(entry, mealSlotTimes) && (
           <span className="shrink-0 pt-1 text-sm whitespace-nowrap text-muted-foreground">

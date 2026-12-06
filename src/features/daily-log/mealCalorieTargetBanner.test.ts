@@ -46,6 +46,25 @@ describe('sumSameSlotKcal (#1142)', () => {
     const entries = [meal('first', 'Lunch', 366), meal('second', 'Lunch', 100)]
     expect(sumSameSlotKcal(entries, 'lunch', 'second')).toBe(366)
   })
+
+  it('counts a timed Lunch under breakfast when intervals say so (#1144)', () => {
+    const intervals = {
+      breakfast: { from: '05:00', to: '12:59' },
+      lunch: { from: '13:00', to: '15:59' },
+      snack: { from: '16:00', to: '19:59' },
+      dinner: { from: '20:00', to: '22:59' },
+    }
+    const entries = [
+      {
+        ...meal('a', 'Lunch', 200),
+        timeEaten: '11:31',
+      },
+    ]
+    expect(sumSameSlotKcal(entries, 'lunch', undefined, intervals)).toBe(0)
+    expect(sumSameSlotKcal(entries, 'breakfast', undefined, intervals)).toBe(
+      200,
+    )
+  })
 })
 
 describe('resolveMealSlotBannerTarget (#1140)', () => {

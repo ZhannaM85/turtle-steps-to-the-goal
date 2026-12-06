@@ -12,7 +12,9 @@ import {
 import type { Dictionary, Locale } from '@/i18n'
 import { formatKcal } from '@/shared/lib/macroDisplay'
 import {
-  mealSlotKeyForLabel,
+  BUILTIN_MEAL_SLOT_INTERVALS,
+  resolvedMealSlotKey,
+  type MealSlotIntervals,
   type MealSlotKey,
 } from '@/shared/lib/mealLabel'
 
@@ -20,16 +22,22 @@ import {
  * Sum kcal for every meal whose label maps to `slot` (#1136/#1137/#1142).
  * A second sitting in the same slot (e.g. two lunches) shares one budget —
  * remaining/over banners use this total; never a fresh target per sitting.
+ * #1144 — timed builtin labels follow Settings intervals.
  */
 export function sumSameSlotKcal(
   entries: readonly CalorieEntry[],
   slot: MealSlotKey | undefined,
   excludeEntryId?: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): number {
   if (!slot) return 0
   return entries.reduce((sum, entry) => {
     if (excludeEntryId && entry.id === excludeEntryId) return sum
-    if (mealSlotKeyForLabel(entry.label) !== slot) return sum
+    if (
+      resolvedMealSlotKey(entry.label, entry.timeEaten, intervals) !== slot
+    ) {
+      return sum
+    }
     return sum + calorieEntryKcal(entry)
   }, 0)
 }
@@ -38,10 +46,11 @@ export function sumSameSlotKcal(
 export function slotConsumedKcalMap(
   entries: readonly CalorieEntry[],
   excludeEntryId?: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): Partial<Record<MealSlotKey, number>> {
   const map: Partial<Record<MealSlotKey, number>> = {}
   for (const slot of MEAL_CALORIE_TARGET_SLOT_ORDER) {
-    map[slot] = sumSameSlotKcal(entries, slot, excludeEntryId)
+    map[slot] = sumSameSlotKcal(entries, slot, excludeEntryId, intervals)
   }
   return map
 }
@@ -49,9 +58,11 @@ export function slotConsumedKcalMap(
 export function mealSlotTargetKcal(
   targets: MealCalorieTargetsKcal | undefined,
   mealLabel: string | number | undefined,
+  timeEaten?: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): { slot: MealSlotKey; targetKcal: number } | null {
   if (!targets) return null
-  const slot = mealSlotKeyForLabel(mealLabel)
+  const slot = resolvedMealSlotKey(mealLabel, timeEaten, intervals)
   if (!slot) return null
   const targetKcal = targets[slot]
   if (typeof targetKcal !== 'number' || !Number.isFinite(targetKcal)) {
@@ -125,12 +136,19 @@ export function resolveMealSlotBannerTarget(
   targets: MealCalorieTargetsKcal | undefined,
   mealLabel: string | number | undefined,
   consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>>,
+  timeEaten?: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): {
   slot: MealSlotKey
   targetKcal: number
   carryFrom: MealSlotCarrySource[]
 } | null {
-  const resolved = mealSlotTargetKcal(targets, mealLabel)
+  const resolved = mealSlotTargetKcal(
+    targets,
+    mealLabel,
+    timeEaten,
+    intervals,
+  )
   if (!resolved || !targets) return null
   const effective = effectiveMealSlotTargetKcal(
     targets,
@@ -152,11 +170,15 @@ export function mealCalorieTargetBannerForConsumed(
   locale: Locale,
   t: Dictionary,
   consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>> = {},
+  timeEaten?: string,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): string | null {
   const resolved = resolveMealSlotBannerTarget(
     targets,
     mealLabel,
     consumedBySlot,
+    timeEaten,
+    intervals,
   )
   if (!resolved) return null
   return formatMealCalorieTargetBanner(

@@ -40,9 +40,9 @@ import {
 import { IndexedDbDailyEntryRepository } from '@/infrastructure/persistence/indexeddb'
 import {
   defaultMealLabel,
+  displayMealLabel,
   editableMealLabel,
-  effectiveMealLabel,
-  mealSlotKeyForLabel,
+  resolvedMealSlotKey,
   suggestedMealLabelForTime,
   sortCalorieEntriesByLoggedTime,
 } from '@/shared/lib/mealLabel'
@@ -190,9 +190,10 @@ export function MealList({
     [calorieEntries, mealSlotTimes],
   )
   // #1140 — one map for Day cards; Add/Edit overlays recompute with exclude.
+  // #1144 — timed builtin labels follow Settings intervals.
   const slotConsumedBySlot = useMemo(
-    () => slotConsumedKcalMap(calorieEntries),
-    [calorieEntries],
+    () => slotConsumedKcalMap(calorieEntries, undefined, mealSlotIntervals),
+    [calorieEntries, mealSlotIntervals],
   )
 
   function setCalorieEntries(next: CalorieEntry[]) {
@@ -962,11 +963,19 @@ export function MealList({
                   mealKcalComparisons[index]?.baselineDate ?? null
                 }
                 {...(() => {
-                  const mealName = effectiveMealLabel(t, position, entry.label)
+                  const mealName = displayMealLabel(
+                    t,
+                    position,
+                    entry.label,
+                    entry.timeEaten,
+                    mealSlotIntervals,
+                  )
                   const resolved = resolveMealSlotBannerTarget(
                     mealCalorieTargetsKcal,
                     entry.label,
                     slotConsumedBySlot,
+                    entry.timeEaten,
+                    mealSlotIntervals,
                   )
                   if (!resolved) {
                     return {
@@ -1044,12 +1053,18 @@ export function MealList({
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
-            mealSlotKeyForLabel(editingMeal.label),
+            resolvedMealSlotKey(
+              editingMeal.label,
+              editingMeal.timeEaten,
+              mealSlotIntervals,
+            ),
             editingMealId,
+            mealSlotIntervals,
           )}
           slotConsumedExcludingCurrent={slotConsumedKcalMap(
             calorieEntries,
             editingMealId,
+            mealSlotIntervals,
           )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(editingMealId)}
         />
@@ -1148,12 +1163,18 @@ export function MealList({
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
-            mealSlotKeyForLabel(inProgressMeal?.label ?? newMealLabel),
+            resolvedMealSlotKey(
+              inProgressMeal?.label ?? newMealLabel,
+              inProgressMeal?.timeEaten ?? undefined,
+              mealSlotIntervals,
+            ),
             inProgressMealId ?? undefined,
+            mealSlotIntervals,
           )}
           slotConsumedExcludingCurrent={slotConsumedKcalMap(
             calorieEntries,
             inProgressMealId ?? undefined,
+            mealSlotIntervals,
           )}
           alreadySatisfiedFactIds={otherMealsSatisfiedFactIds(inProgressMealId)}
         />

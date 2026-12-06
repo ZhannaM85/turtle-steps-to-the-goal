@@ -28,7 +28,7 @@ import {
   macrosSummaryText,
   macrosSummaryTextCompact,
 } from '@/shared/lib/macroDisplay'
-import { effectiveMealLabel, effectiveTimeEaten } from '@/shared/lib/mealLabel'
+import { displayMealLabel, effectiveTimeEaten } from '@/shared/lib/mealLabel'
 import { normalizeTextSpaces } from '@/shared/lib/normalizeTextSpaces'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
@@ -87,6 +87,9 @@ export function DayDetail({
   // #398 — grammatically-correct verb form for the night-eating label below.
   const sex = useProfileStore((state) => state.sex)
   const mealSlotTimes = useMealSlotDefaultTimesStore((state) => state.times)
+  const mealSlotIntervals = useMealSlotDefaultTimesStore(
+    (state) => state.intervals,
+  )
   // #399 — passed to MealList's add-food flows for a "remaining calories"
   // preview; already loaded by HistoryScreen's own useHistoryData.
   const dailyCalorieTargetKcal = useGoalStore(
@@ -320,7 +323,14 @@ export function DayDetail({
                      * this view never read `meal.label` at all before,
                      * always showing the positional name regardless of what
                      * Today displayed for the same meal. */}
-                    {effectiveMealLabel(t, index + 1, meal.label)} —{' '}
+                    {displayMealLabel(
+                      t,
+                      index + 1,
+                      meal.label,
+                      meal.timeEaten,
+                      mealSlotIntervals,
+                    )}{' '}
+                    —{' '}
                     {formatNumber(calorieEntryKcal(meal), locale, 0)}{' '}
                     {t.dailyEntry.kcalUnit}
                     {effectiveTimeEaten(meal, mealSlotTimes) && (

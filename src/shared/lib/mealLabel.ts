@@ -92,8 +92,7 @@ export function suggestedMealSlotForTime(
 
 /**
  * #1093 / #1141 — new-meal suggestions use the device's local clock against
- * Settings meal intervals (builtin bands when unset). Existing meal labels
- * are untouched.
+ * Settings meal intervals (builtin bands when unset).
  */
 export function suggestedMealLabelForTime(
   t: Dictionary,
@@ -105,6 +104,61 @@ export function suggestedMealLabelForTime(
   return (
     t.dailyEntry.defaultMealNamePresets[mealSlotPresetIndex(slot)] ??
     t.dailyEntry.nightFoodCardTitle
+  )
+}
+
+/**
+ * #1144 — slot for calorie banners / Day title when the stored name is a
+ * builtin preset. Timed meals whose name still matches the **builtin**
+ * time-band suggestion (looks auto-suggested for that clock) re-resolve
+ * against current Settings intervals — so an 11:31 meal saved as Lunch
+ * becomes Breakfast when breakfast runs through 12:59. An explicit
+ * Lunch at 09:00 (builtins would have said Breakfast) keeps Lunch.
+ * Custom names, untimed meals, and night-food clocks keep the label slot.
+ */
+export function resolvedMealSlotKey(
+  label: string | number | undefined,
+  timeEaten: string | undefined,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+): MealSlotKey | undefined {
+  const fromLabel = mealSlotKeyForLabel(label)
+  if (fromLabel == null) return undefined
+  if (!timeEaten) return fromLabel
+  const underBuiltins = suggestedMealSlotForTime(
+    timeEaten,
+    BUILTIN_MEAL_SLOT_INTERVALS,
+  )
+  if (underBuiltins !== 'nightFood' && fromLabel !== underBuiltins) {
+    return fromLabel
+  }
+  const underCurrent = suggestedMealSlotForTime(timeEaten, intervals)
+  if (underCurrent === 'nightFood') return fromLabel
+  return underCurrent
+}
+
+/**
+ * #1144 — Day / History title for a meal. Timed builtin labels that look
+ * auto-suggested under default bands follow current intervals; otherwise
+ * same as `effectiveMealLabel`.
+ */
+export function displayMealLabel(
+  t: Dictionary,
+  position: number,
+  label: string | number | undefined,
+  timeEaten: string | undefined,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+): string {
+  const fromLabel = mealSlotKeyForLabel(label)
+  if (fromLabel == null || !timeEaten) {
+    return effectiveMealLabel(t, position, label)
+  }
+  const slot = resolvedMealSlotKey(label, timeEaten, intervals)
+  if (slot == null || slot === fromLabel) {
+    return effectiveMealLabel(t, position, label)
+  }
+  return (
+    t.dailyEntry.defaultMealNamePresets[mealSlotPresetIndex(slot)] ??
+    effectiveMealLabel(t, position, label)
   )
 }
 

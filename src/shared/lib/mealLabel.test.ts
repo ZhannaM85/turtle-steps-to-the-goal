@@ -3,6 +3,7 @@ import { getDictionary } from '@/i18n'
 import {
   BUILTIN_MEAL_SLOT_INTERVALS,
   defaultTimeEatenForMealLabel,
+  displayMealLabel,
   editableMealLabel,
   effectiveMealLabel,
   repeatMealDisplayLabel,
@@ -10,6 +11,7 @@ import {
   localizeLeftoverEnglishMealPresets,
   mealLabelSuggestionsForLocale,
   nextUnusedMealTemplate,
+  resolvedMealSlotKey,
   seedAddMealLabelFromPrevious,
   sortCalorieEntriesByLoggedTime,
   suggestedMealLabelForTime,
@@ -51,6 +53,31 @@ describe('mealLabel helpers', () => {
     expect(suggestedMealLabelForTime(ru, '15:24', intervals)).toBe('Обед')
     expect(suggestedMealLabelForTime(en, '12:30', intervals)).toBe('Breakfast')
     expect(suggestedMealLabelForTime(en, '18:30', intervals)).toBe('Snack')
+  })
+
+  it('retitles timed builtin labels when Settings intervals move (#1144)', () => {
+    const intervals: MealSlotIntervals = {
+      ...BUILTIN_MEAL_SLOT_INTERVALS,
+      breakfast: { from: '05:00', to: '12:59' },
+      lunch: { from: '13:00', to: '15:59' },
+      snack: { from: '16:00', to: '19:59' },
+      dinner: { from: '20:00', to: '22:59' },
+    }
+    expect(resolvedMealSlotKey('Lunch', '11:31', intervals)).toBe('breakfast')
+    expect(resolvedMealSlotKey('Обед', '11:31', intervals)).toBe('breakfast')
+    expect(displayMealLabel(en, 2, 'Lunch', '11:31', intervals)).toBe(
+      'Breakfast',
+    )
+    expect(displayMealLabel(ru, 2, 'Обед', '11:31', intervals)).toBe('Завтрак')
+    expect(displayMealLabel(en, 2, 'Brunch', '11:31', intervals)).toBe('Brunch')
+    expect(displayMealLabel(en, 2, 'Lunch', undefined, intervals)).toBe('Lunch')
+    // Explicit Lunch at breakfast o'clock (builtins would say Breakfast) sticks.
+    expect(resolvedMealSlotKey('Lunch', '09:00', intervals)).toBe('lunch')
+    expect(displayMealLabel(en, 2, 'Lunch', '09:00', intervals)).toBe('Lunch')
+    // Breakfast kept at 12:00 even though builtins call that lunch.
+    expect(displayMealLabel(en, 1, 'Breakfast', '12:00', intervals)).toBe(
+      'Breakfast',
+    )
   })
 
   it('effectiveMealLabel falls back for unset or blank custom labels (#141/#568)', () => {
