@@ -1251,3 +1251,13 @@ _Closed rows only. Open / pending items stay in the active file._
 |---|--------|-------|-------|
 | [#1133](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1133) | ✅ Done | Settings: stop any tracking item from a chosen date (keep past data) | Confirmed on-device 2026-12-01. Reuses `trackingStopDates`, `isTrackingActiveOn`, and `TrackingStopDateControl`. Day entry fields hide on/after that date. Custom metrics use one key each, `customMetric:<id>`. Cycle stays on History only, so it has no stop date. |
 
+---
+
+## Tier 204 — Per-meal calorie targets (2026-12-02)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1135](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1135) | ✅ Done | Goals: per-meal calorie targets that sum to the daily goal, with Suggest | Confirmed on-device 2026-12-06. Goal fields + Suggest 30/35/15/20; must sum to daily; validate-only edit UX. |
+
