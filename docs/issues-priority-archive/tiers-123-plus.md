@@ -1263,3 +1263,13 @@ _Closed rows only. Open / pending items stay in the active file._
 | [#1136](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1136) | ✅ Done | Day: show remaining or over calories per meal against meal targets | Confirmed on-device 2026-12-06. Quiet remaining/over line on meal card (slot-shared totals). |
 | [#1137](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1137) | ✅ Done | Add meal: live remaining or over calories against the meal target | Confirmed on-device 2026-12-06. Live line in Add meal composition; secondary to daily remaining. |
 
+---
+
+## Tier 205 — Meal feedback (2026-12-04)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | ✅ Done | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | Confirmed on-device 2026-12-06. Soft carry-forward into later remaining banners; Goals targets unchanged. |
+
