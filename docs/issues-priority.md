@@ -126,7 +126,6 @@ _Add food allows save with an empty title and empty macros; title must be requir
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1131](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1131) | 🔍 Pending validation | Add food: require title and at least one macro before save | `MealItemEditorSheet` Save needs trimmed name + kcal + at least one of protein/fat/carbs. |
 
 ---
 
