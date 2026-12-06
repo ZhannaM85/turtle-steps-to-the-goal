@@ -163,6 +163,17 @@ _Soft carry-forward of unused earlier meal-slot calories into later banners (#11
 
 ---
 
+## Tier 206 — Meal times UX (2026-12-06)
+
+_Settings default meal times need Edit/Save (view vs edit). After widening breakfast to 05:00–12:59, a Day meal at 11:31 still shows as Lunch._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1143](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1143) | 🔲 Open | Settings: Edit/Save (view vs edit) for default meal times section | View mode read-only; Edit + Save at top or bottom of the card |
+| [#1144](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1144) | 🔲 Open | Day: meal at 11 still titled Lunch after breakfast interval includes that hour | Breakfast 05:00–12:59; 11:31 still «Обед»; related to #1141 — retitle vs suggestion TBD |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
