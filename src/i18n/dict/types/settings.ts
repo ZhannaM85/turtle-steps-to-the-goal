@@ -398,6 +398,10 @@ export interface SettingsDict {
     mealSlotIntervalToLabel: string
     mealSlotImportDefaultLabel: string
     mealSlotIntervalInvalidLabel: string
+    /** #1143 — view vs edit for the meal-times card. */
+    editMealSlotTimesLabel: string
+    saveMealSlotTimesLabel: string
+    cancelMealSlotTimesLabel: string
     /** #595 — confirm applying edited defaults to existing untimed meals. */
     mealSlotApplyConfirmLabel: (count: number) => string
     mealSlotApplyConfirmYes: string

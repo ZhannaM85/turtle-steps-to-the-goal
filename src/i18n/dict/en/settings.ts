@@ -371,6 +371,9 @@ export const settings: SettingsDict = {
     mealSlotIntervalToLabel: 'To',
     mealSlotImportDefaultLabel: 'Import default',
     mealSlotIntervalInvalidLabel: 'End time must be the same as or after the start time.',
+    editMealSlotTimesLabel: 'Edit meal times',
+    saveMealSlotTimesLabel: 'Save meal times',
+    cancelMealSlotTimesLabel: 'Cancel',
     mealSlotApplyConfirmLabel: (count) =>
       count === 1
         ? 'Apply these times to 1 existing meal that has no clock time?'

@@ -162,7 +162,7 @@ _Settings default meal times need Edit/Save (view vs edit). After widening break
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1143](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1143) | 🔲 Open | Settings: Edit/Save (view vs edit) for default meal times section | View mode read-only; Edit + Save at top or bottom of the card |
+| [#1143](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1143) | 🔍 Pending validation | Settings: Edit/Save (view vs edit) for default meal times section | View mode read-only; Edit + Save at bottom; Cancel discards draft |
 | [#1144](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1144) | 🔲 Open | Day: meal at 11 still titled Lunch after breakfast interval includes that hour | Breakfast 05:00–12:59; 11:31 still «Обед»; related to #1141 — retitle vs suggestion TBD |
 
 ---

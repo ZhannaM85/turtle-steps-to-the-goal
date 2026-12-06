@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1111,
+    issue: 1143,
+    date: '2026-12-06T17:29:00.000Z',
+    en: 'Default meal times in Settings stay read-only until you tap Edit, then Save or Cancel.',
+    ru: 'Время приёмов пищи по умолчанию в настройках только для просмотра, пока вы не нажмёте «Изменить», затем «Сохранить» или «Отмена».',
+  },
+  {
     version: 1110,
     issue: 1141,
     date: '2026-12-04T20:05:08.194Z',

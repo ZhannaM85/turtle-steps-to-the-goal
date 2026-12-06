@@ -3,7 +3,12 @@ import {
   countUntimedSlotMeals,
   stampSlotDefaultsOnUntimedMeals,
 } from '@/domain/dailyEntry'
-import type { MealSlotKey } from '@/shared/lib/mealLabel'
+import type {
+  MealSlotDefaultTimes,
+  MealSlotInterval,
+  MealSlotIntervals,
+  MealSlotKey,
+} from '@/shared/lib/mealLabel'
 import { IndexedDbDailyEntryRepository } from '@/infrastructure/persistence/indexeddb/dailyEntryRepository'
 import { useTranslation } from '@/i18n'
 import { useMealSlotDefaultTimesStore } from '@/stores'
@@ -20,6 +25,23 @@ const SLOT_ROWS = [
   ['dinner', 2],
 ] as const
 
+function cloneIntervals(intervals: MealSlotIntervals): MealSlotIntervals {
+  return {
+    breakfast: { ...intervals.breakfast },
+    lunch: { ...intervals.lunch },
+    snack: { ...intervals.snack },
+    dinner: { ...intervals.dinner },
+  }
+}
+
+function intervalRowInvalid(interval: MealSlotInterval): boolean {
+  return (
+    interval.from !== '' &&
+    interval.to !== '' &&
+    interval.to < interval.from
+  )
+}
+
 export function SettingsMealSlotTimesSection() {
   const t = useTranslation()
   const mealSlotDefaultTimes = useMealSlotDefaultTimesStore(
@@ -28,26 +50,75 @@ export function SettingsMealSlotTimesSection() {
   const mealSlotIntervals = useMealSlotDefaultTimesStore(
     (state) => state.intervals,
   )
-  const setMealSlotTime = useMealSlotDefaultTimesStore(
-    (state) => state.setSlotTime,
+  const setTimes = useMealSlotDefaultTimesStore((state) => state.setTimes)
+  const setIntervals = useMealSlotDefaultTimesStore(
+    (state) => state.setIntervals,
   )
-  const setMealSlotInterval = useMealSlotDefaultTimesStore(
-    (state) => state.setSlotInterval,
+  // #1143 — view vs edit (ProfileSection shape): fields stay read-only
+  // until Edit; Save commits the draft; Cancel discards it.
+  const [isEditing, setIsEditing] = useState(false)
+  const [draftTimes, setDraftTimes] = useState<MealSlotDefaultTimes>(
+    mealSlotDefaultTimes,
+  )
+  const [draftIntervals, setDraftIntervals] = useState<MealSlotIntervals>(
+    () => cloneIntervals(mealSlotIntervals),
   )
   const [slotApplyConfirmCount, setSlotApplyConfirmCount] = useState<
     number | null
   >(null)
   const [slotApplyDone, setSlotApplyDone] = useState<string | null>(null)
   const [slotApplyBusy, setSlotApplyBusy] = useState(false)
-  const slotFocusValueRef = useRef<Partial<Record<MealSlotKey, string>>>({})
+  const timesBeforeEditRef = useRef<MealSlotDefaultTimes | null>(null)
 
-  async function offerApplySlotDefaults(previous: string, next: string) {
-    if (previous === next) return
+  const displayTimes = isEditing ? draftTimes : mealSlotDefaultTimes
+  const displayIntervals = isEditing ? draftIntervals : mealSlotIntervals
+  const anyIntervalInvalid = SLOT_ROWS.some(([slot]) =>
+    intervalRowInvalid(displayIntervals[slot]),
+  )
+
+  function startEdit() {
+    timesBeforeEditRef.current = { ...mealSlotDefaultTimes }
+    setDraftTimes({ ...mealSlotDefaultTimes })
+    setDraftIntervals(cloneIntervals(mealSlotIntervals))
+    setSlotApplyDone(null)
+    setIsEditing(true)
+  }
+
+  function cancelEdit() {
+    setIsEditing(false)
+    timesBeforeEditRef.current = null
+  }
+
+  function setDraftInterval(slot: MealSlotKey, patch: Partial<MealSlotInterval>) {
+    setDraftIntervals((prev) => ({
+      ...prev,
+      [slot]: { ...prev[slot], ...patch },
+    }))
+  }
+
+  async function offerApplySlotDefaultsIfImportTimesChanged(
+    previous: MealSlotDefaultTimes,
+    next: MealSlotDefaultTimes,
+  ) {
+    const changed = (Object.keys(next) as MealSlotKey[]).some(
+      (slot) => previous[slot] !== next[slot],
+    )
+    if (!changed) return
     const entries = await new IndexedDbDailyEntryRepository().getAll()
     const count = countUntimedSlotMeals(entries)
     if (count === 0) return
     setSlotApplyDone(null)
     setSlotApplyConfirmCount(count)
+  }
+
+  function save() {
+    if (anyIntervalInvalid) return
+    const previousTimes = timesBeforeEditRef.current ?? mealSlotDefaultTimes
+    setTimes({ ...draftTimes })
+    setIntervals(cloneIntervals(draftIntervals))
+    setIsEditing(false)
+    timesBeforeEditRef.current = null
+    void offerApplySlotDefaultsIfImportTimesChanged(previousTimes, draftTimes)
   }
 
   async function applySlotDefaultsToExisting() {
@@ -81,11 +152,8 @@ export function SettingsMealSlotTimesSection() {
         <div className="flex flex-col gap-4">
           {SLOT_ROWS.map(([slot, presetIndex]) => {
             const label = t.dailyEntry.defaultMealNamePresets[presetIndex]
-            const interval = mealSlotIntervals[slot]
-            const intervalInvalid =
-              interval.from !== '' &&
-              interval.to !== '' &&
-              interval.to < interval.from
+            const interval = displayIntervals[slot]
+            const intervalInvalid = intervalRowInvalid(interval)
             return (
               <div key={slot} className="flex flex-col gap-2">
                 <p className="text-sm font-medium text-foreground">{label}</p>
@@ -98,8 +166,10 @@ export function SettingsMealSlotTimesSection() {
                       id={`settings-meal-slot-${slot}-from`}
                       aria-label={`${label} ${t.settings.mealSlotIntervalFromLabel}`}
                       value={interval.from}
+                      readOnly={!isEditing}
+                      disabled={!isEditing}
                       onChange={(e) =>
-                        setMealSlotInterval(slot, { from: e.target.value })
+                        setDraftInterval(slot, { from: e.target.value })
                       }
                       className="w-32"
                     />
@@ -112,8 +182,10 @@ export function SettingsMealSlotTimesSection() {
                       id={`settings-meal-slot-${slot}-to`}
                       aria-label={`${label} ${t.settings.mealSlotIntervalToLabel}`}
                       value={interval.to}
+                      readOnly={!isEditing}
+                      disabled={!isEditing}
                       onChange={(e) =>
-                        setMealSlotInterval(slot, { to: e.target.value })
+                        setDraftInterval(slot, { to: e.target.value })
                       }
                       className="w-32"
                     />
@@ -125,16 +197,15 @@ export function SettingsMealSlotTimesSection() {
                     <TimeInput
                       id={`settings-meal-slot-${slot}`}
                       aria-label={`${label} ${t.settings.mealSlotImportDefaultLabel}`}
-                      value={mealSlotDefaultTimes[slot]}
-                      onFocus={() => {
-                        slotFocusValueRef.current[slot] =
-                          mealSlotDefaultTimes[slot]
-                      }}
-                      onChange={(e) => setMealSlotTime(slot, e.target.value)}
-                      onBlur={(e) => {
-                        const previous = slotFocusValueRef.current[slot] ?? ''
-                        void offerApplySlotDefaults(previous, e.target.value)
-                      }}
+                      value={displayTimes[slot]}
+                      readOnly={!isEditing}
+                      disabled={!isEditing}
+                      onChange={(e) =>
+                        setDraftTimes((prev) => ({
+                          ...prev,
+                          [slot]: e.target.value,
+                        }))
+                      }
                       className="w-32"
                     />
                   </div>
@@ -147,6 +218,32 @@ export function SettingsMealSlotTimesSection() {
               </div>
             )
           })}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {isEditing ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                disabled={anyIntervalInvalid}
+                onClick={save}
+              >
+                {t.settings.saveMealSlotTimesLabel}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={cancelEdit}
+              >
+                {t.settings.cancelMealSlotTimesLabel}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="outline" size="sm" onClick={startEdit}>
+              {t.settings.editMealSlotTimesLabel}
+            </Button>
+          )}
         </div>
         {slotApplyConfirmCount !== null && (
           <div

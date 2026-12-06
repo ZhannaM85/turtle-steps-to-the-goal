@@ -373,6 +373,9 @@ export const settings: SettingsDict = {
     mealSlotIntervalToLabel: 'По',
     mealSlotImportDefaultLabel: 'Для импорта',
     mealSlotIntervalInvalidLabel: 'Время «по» должно быть не раньше времени «с».',
+    editMealSlotTimesLabel: 'Изменить время приёмов',
+    saveMealSlotTimesLabel: 'Сохранить время приёмов',
+    cancelMealSlotTimesLabel: 'Отмена',
     mealSlotApplyConfirmLabel: (count) =>
       count === 1
         ? 'Применить это время к 1 существующему приёму пищи без времени?'
