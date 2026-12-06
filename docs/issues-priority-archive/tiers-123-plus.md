@@ -1272,4 +1272,5 @@ _Closed rows only. Open / pending items stay in the active file._
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
 | [#1140](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1140) | ✅ Done | Day/Add meal: soft carry-forward unused earlier-meal calories into later meal banners | Confirmed on-device 2026-12-06. Soft carry-forward into later remaining banners; Goals targets unchanged. |
+| [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | ✅ Done | Settings: meal time intervals; Add meal suggests from those intervals | Confirmed on-device 2026-12-06. From–to intervals + import-default clocks; Add meal suggests from those intervals. |
 
