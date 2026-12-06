@@ -144,7 +144,6 @@ _Optional Goals targets for breakfast / lunch / snack / dinner that must sum to 
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1137](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1137) | 🔍 Pending validation | Add meal: live remaining or over calories against the meal target | Live line in Add meal composition; secondary to daily remaining |
 
 ---
 
