@@ -162,7 +162,6 @@ _Settings default meal times need Edit/Save (view vs edit). After widening break
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1144](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1144) | 🔍 Pending validation | Day: meal at 11 still titled Lunch after breakfast interval includes that hour | Timed builtin labels that match default bands re-resolve via `displayMealLabel` / `resolvedMealSlotKey` |
 
 ---
 
