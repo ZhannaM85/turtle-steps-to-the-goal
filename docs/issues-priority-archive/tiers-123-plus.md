@@ -1275,3 +1275,13 @@ _Closed rows only. Open / pending items stay in the active file._
 | [#1141](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1141) | ✅ Done | Settings: meal time intervals; Add meal suggests from those intervals | Confirmed on-device 2026-12-06. From–to intervals + import-default clocks; Add meal suggests from those intervals. |
 | [#1142](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1142) | ✅ Done | Second meal in the same slot/interval: shared calorie budget and quiet remaining/over only | Confirmed on-device 2026-12-06. Shared slot budget via sumSameSlotKcal; quiet remaining/over only. |
 
+---
+
+## Tier 206 — Meal times UX (2026-12-06)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1143](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1143) | ✅ Done | Settings: Edit/Save (view vs edit) for default meal times section | Confirmed on-device 2026-12-08. View mode read-only; Edit + Save at bottom; Cancel discards draft. |
+
