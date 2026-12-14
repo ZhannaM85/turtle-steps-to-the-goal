@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1113,
+    issue: 1146,
+    date: '2026-12-14T15:58:06.680Z',
+    en: 'Breakfast, lunch, dinner, and snack show how many calories are left again.',
+    ru: 'У завтрака, обеда, ужина и перекуса снова видно, сколько калорий осталось.',
+  },
+  {
     version: 1112,
     issue: 1144,
     date: '2026-12-06T17:30:00.000Z',

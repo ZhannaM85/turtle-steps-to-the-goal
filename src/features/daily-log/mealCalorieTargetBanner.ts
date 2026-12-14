@@ -19,10 +19,51 @@ import {
 } from '@/shared/lib/mealLabel'
 
 /**
+ * Storage order of the four positional default names (#141): Breakfast,
+ * Lunch, Dinner, Snack — same slots in English and Russian.
+ */
+const POSITIONAL_MEAL_SLOTS: readonly MealSlotKey[] = [
+  'breakfast',
+  'lunch',
+  'dinner',
+  'snack',
+]
+
+function isBlankMealLabel(label: string | number | undefined): boolean {
+  if (label == null) return true
+  const text = typeof label === 'string' ? label : String(label)
+  return text.trim() === ''
+}
+
+/**
+ * Slot for remaining/over banners (#1136/#1146).
+ * A timed builtin label follows Settings intervals (#1144).
+ * A blank label is the positional default (Breakfast…Snack for the first
+ * four meals). Saving clears that name on purpose (#141), and the Day
+ * card still shows it — the banner has to use the same slot.
+ * A custom name that is not a meal slot stays unmapped.
+ * `position` is the 1-based index in storage order, not display order.
+ */
+export function mealSlotKeyForCalorieBanner(
+  label: string | number | undefined,
+  timeEaten: string | undefined,
+  position: number,
+  intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+): MealSlotKey | undefined {
+  const fromLabel = resolvedMealSlotKey(label, timeEaten, intervals)
+  if (fromLabel) return fromLabel
+  if (!isBlankMealLabel(label)) return undefined
+  if (position < 1 || position > POSITIONAL_MEAL_SLOTS.length) return undefined
+  return POSITIONAL_MEAL_SLOTS[position - 1]
+}
+
+/**
  * Sum kcal for every meal whose label maps to `slot` (#1136/#1137/#1142).
  * A second sitting in the same slot (e.g. two lunches) shares one budget —
  * remaining/over banners use this total; never a fresh target per sitting.
  * #1144 — timed builtin labels follow Settings intervals.
+ * #1146 — blank positional names count as Breakfast/Lunch/Dinner/Snack.
+ * `entries` must be storage order so position matches the Day card title.
  */
 export function sumSameSlotKcal(
   entries: readonly CalorieEntry[],
@@ -31,10 +72,15 @@ export function sumSameSlotKcal(
   intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
 ): number {
   if (!slot) return 0
-  return entries.reduce((sum, entry) => {
+  return entries.reduce((sum, entry, index) => {
     if (excludeEntryId && entry.id === excludeEntryId) return sum
     if (
-      resolvedMealSlotKey(entry.label, entry.timeEaten, intervals) !== slot
+      mealSlotKeyForCalorieBanner(
+        entry.label,
+        entry.timeEaten,
+        index + 1,
+        intervals,
+      ) !== slot
     ) {
       return sum
     }
@@ -138,25 +184,30 @@ export function resolveMealSlotBannerTarget(
   consumedBySlot: Readonly<Partial<Record<MealSlotKey, number>>>,
   timeEaten?: string,
   intervals: MealSlotIntervals = BUILTIN_MEAL_SLOT_INTERVALS,
+  /** 1-based storage index. Blank labels use the positional meal slot (#1146). */
+  position?: number,
 ): {
   slot: MealSlotKey
   targetKcal: number
   carryFrom: MealSlotCarrySource[]
 } | null {
-  const resolved = mealSlotTargetKcal(
-    targets,
-    mealLabel,
-    timeEaten,
-    intervals,
-  )
-  if (!resolved || !targets) return null
-  const effective = effectiveMealSlotTargetKcal(
-    targets,
-    consumedBySlot,
-    resolved.slot,
-  )
+  const slot =
+    position == null
+      ? resolvedMealSlotKey(mealLabel, timeEaten, intervals)
+      : mealSlotKeyForCalorieBanner(
+          mealLabel,
+          timeEaten,
+          position,
+          intervals,
+        )
+  if (!slot || !targets) return null
+  const targetKcal = targets[slot]
+  if (typeof targetKcal !== 'number' || !Number.isFinite(targetKcal)) {
+    return null
+  }
+  const effective = effectiveMealSlotTargetKcal(targets, consumedBySlot, slot)
   return {
-    slot: resolved.slot,
+    slot,
     targetKcal: effective.targetKcal,
     carryFrom: effective.carryFrom,
   }

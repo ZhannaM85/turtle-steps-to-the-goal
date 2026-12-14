@@ -4,6 +4,7 @@ import { mealCalorieProgress } from '@/domain/goal'
 import { getDictionary } from '@/i18n'
 import {
   formatMealCalorieTargetBanner,
+  mealSlotKeyForCalorieBanner,
   resolveMealSlotBannerTarget,
   sumSameSlotKcal,
 } from './mealCalorieTargetBanner'
@@ -65,6 +66,29 @@ describe('sumSameSlotKcal (#1142)', () => {
       200,
     )
   })
+
+  it('counts a blank positional name as breakfast, lunch, dinner, or snack (#1146)', () => {
+    const entries = [
+      meal('b', '', 100),
+      meal('l', '', 50),
+      meal('d', '', 80),
+      meal('s', '', 20),
+    ]
+    entries[0]!.label = undefined
+    entries[1]!.label = undefined
+    entries[2]!.label = undefined
+    entries[3]!.label = undefined
+    expect(sumSameSlotKcal(entries, 'breakfast')).toBe(100)
+    expect(sumSameSlotKcal(entries, 'lunch')).toBe(50)
+    expect(sumSameSlotKcal(entries, 'dinner')).toBe(80)
+    expect(sumSameSlotKcal(entries, 'snack')).toBe(20)
+  })
+
+  it('does not treat a custom name in the first slot as breakfast (#1146)', () => {
+    const entries = [meal('oats', 'Oatmeal', 100)]
+    expect(mealSlotKeyForCalorieBanner('Oatmeal', undefined, 1)).toBeUndefined()
+    expect(sumSameSlotKcal(entries, 'breakfast')).toBe(0)
+  })
 })
 
 describe('resolveMealSlotBannerTarget (#1140)', () => {
@@ -92,5 +116,21 @@ describe('resolveMealSlotBannerTarget (#1140)', () => {
         resolved!.carryFrom,
       ),
     ).toBe('790 kcal left for Lunch (incl. 300 kcal from Breakfast)')
+  })
+
+  it('uses the positional slot when the saved name was cleared (#1146)', () => {
+    const resolved = resolveMealSlotBannerTarget(
+      targets,
+      undefined,
+      { breakfast: 100 },
+      undefined,
+      undefined,
+      1,
+    )
+    expect(resolved?.slot).toBe('breakfast')
+    expect(resolved?.targetKcal).toBe(300)
+    expect(
+      mealSlotKeyForCalorieBanner('Oatmeal', '08:00', 1),
+    ).toBeUndefined()
   })
 })

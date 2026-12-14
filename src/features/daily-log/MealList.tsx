@@ -23,6 +23,7 @@ import {
 import { mealCalorieProgress } from '@/domain/goal'
 import {
   formatMealCalorieTargetBanner,
+  mealSlotKeyForCalorieBanner,
   resolveMealSlotBannerTarget,
   slotConsumedKcalMap,
   sumSameSlotKcal,
@@ -42,7 +43,6 @@ import {
   defaultMealLabel,
   displayMealLabel,
   editableMealLabel,
-  resolvedMealSlotKey,
   suggestedMealLabelForTime,
   sortCalorieEntriesByLoggedTime,
 } from '@/shared/lib/mealLabel'
@@ -976,6 +976,7 @@ export function MealList({
                     slotConsumedBySlot,
                     entry.timeEaten,
                     mealSlotIntervals,
+                    position,
                   )
                   if (!resolved) {
                     return {
@@ -1053,9 +1054,11 @@ export function MealList({
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
-            resolvedMealSlotKey(
+            mealSlotKeyForCalorieBanner(
               editingMeal.label,
               editingMeal.timeEaten,
+              calorieEntries.findIndex((entry) => entry.id === editingMealId) +
+                1,
               mealSlotIntervals,
             ),
             editingMealId,
@@ -1163,9 +1166,10 @@ export function MealList({
           dailyCalorieTargetKcal={dailyCalorieTargetKcal}
           sameSlotOtherMealsKcal={sumSameSlotKcal(
             calorieEntries,
-            resolvedMealSlotKey(
+            mealSlotKeyForCalorieBanner(
               inProgressMeal?.label ?? newMealLabel,
-              inProgressMeal?.timeEaten ?? undefined,
+              inProgressMeal?.timeEaten ?? newMealTime,
+              newMealPosition,
               mealSlotIntervals,
             ),
             inProgressMealId ?? undefined,

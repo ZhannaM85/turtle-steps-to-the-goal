@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CalorieEntry, DailyEntry } from '@/domain/dailyEntry'
 import { elapsedParts, resolveLastMealInstant } from '@/domain/stats'
 import { db } from '@/infrastructure/persistence/indexeddb'
-import { useCopyYesterdayMealsStore, useEatingReasonTrackingStore, useMealItemStore, useMealKcalVsYesterdayStore, useMealLabelPresetStore, useMealSlotDefaultTimesStore, useNutritionFactsStore, useRecipeStore, useSinceLastMealTimerStore } from '@/stores'
+import { useCopyYesterdayMealsStore, useEatingReasonTrackingStore, useGoalStore, useMealItemStore, useMealKcalVsYesterdayStore, useMealLabelPresetStore, useMealSlotDefaultTimesStore, useNutritionFactsStore, useRecipeStore, useSinceLastMealTimerStore } from '@/stores'
 import {
   BUILTIN_MEAL_SLOT_DEFAULT_TIMES,
   BUILTIN_MEAL_SLOT_INTERVALS,
@@ -2414,5 +2414,61 @@ describe('MealList', () => {
         screen.queryByText(/compared to yesterday/),
       ).not.toBeInTheDocument()
     })
+  })
+
+  it('shows remaining calories for unlabeled breakfast, lunch, dinner, and snack (#1146)', () => {
+    useGoalStore.setState({
+      goal: {
+        id: 'goal-1',
+        targetWeeklyLossKg: 0.5,
+        dailyCalorieTargetKcal: 1400,
+        mealCalorieTargetsKcal: {
+          breakfast: 400,
+          lunch: 500,
+          snack: 200,
+          dinner: 300,
+        },
+        createdAt: '2026-03-01T00:00:00.000Z',
+        updatedAt: '2026-03-01T00:00:00.000Z',
+      },
+      status: 'ready',
+      error: null,
+    })
+    const createdAt = '2026-03-01T00:00:00.000Z'
+    render(
+      <MealList
+        calorieEntries={[
+          {
+            id: 'breakfast',
+            items: [{ id: 'b1', amountKcal: 100 }],
+            createdAt,
+          },
+          {
+            id: 'lunch',
+            items: [{ id: 'l1', amountKcal: 50 }],
+            createdAt,
+          },
+          {
+            id: 'dinner',
+            items: [{ id: 'd1', amountKcal: 80 }],
+            createdAt,
+          },
+          {
+            id: 'snack',
+            items: [{ id: 's1', amountKcal: 20 }],
+            createdAt,
+          },
+        ]}
+        date="2026-03-01"
+        onChange={vi.fn()}
+      />,
+      { wrapper: MemoryRouter },
+    )
+
+    expect(screen.getByText('300 kcal left for Breakfast')).toBeInTheDocument()
+    expect(screen.getByText('450 kcal left for Lunch')).toBeInTheDocument()
+    expect(screen.getByText('220 kcal left for Dinner')).toBeInTheDocument()
+    expect(screen.getByText('180 kcal left for Snack')).toBeInTheDocument()
+    useGoalStore.setState({ goal: null, status: 'idle', error: null })
   })
 })
