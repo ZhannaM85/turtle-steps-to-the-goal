@@ -165,6 +165,16 @@ _Settings default meal times need Edit/Save (view vs edit). After widening break
 
 ---
 
+## Tier 207 — Live feedback (2026-12-14)
+
+_Remaining calories no longer show for breakfast, lunch, dinner, and snacks._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1146](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1146) | 🔲 Open | Remaining calories no longer show for breakfast, lunch, dinner, and snacks | Reported 2026-12-14. Quiet remaining/over line from #1136/#1137 (carry-forward #1140, shared slot #1142) is gone on those four meals. Root cause not yet investigated. |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
