@@ -171,7 +171,6 @@ _Remaining calories no longer show for breakfast, lunch, dinner, and snacks._
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1146](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1146) | 🔍 Pending validation | Remaining calories no longer show for breakfast, lunch, dinner, and snacks | Saving clears a meal name that matches the positional default (Breakfast / Lunch / Dinner / Snack). The remaining line only read the stored name, so those four cards went blank. A blank name now counts as that slot again. |
 
 ---
 

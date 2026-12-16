@@ -1286,3 +1286,13 @@ _Closed rows only. Open / pending items stay in the active file._
 | [#1143](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1143) | ✅ Done | Settings: Edit/Save (view vs edit) for default meal times section | Confirmed on-device 2026-12-08. View mode read-only; Edit + Save at bottom; Cancel discards draft. |
 | [#1144](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1144) | ✅ Done | Day: meal at 11 still titled Lunch after breakfast interval includes that hour | Confirmed on-device 2026-12-08. Timed builtin labels re-resolve via displayMealLabel / resolvedMealSlotKey when Settings intervals move. |
 
+---
+
+## Tier 207 — Live feedback (2026-12-14)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1146](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1146) | ✅ Done | Remaining calories no longer show for breakfast, lunch, dinner, and snacks | Confirmed on-device 2026-12-16. Saving clears a meal name that matches the positional default (Breakfast / Lunch / Dinner / Snack). The remaining line only read the stored name, so those four cards went blank. A blank name now counts as that slot again. |
+
