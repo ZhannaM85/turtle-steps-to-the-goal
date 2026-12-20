@@ -174,6 +174,16 @@ _Remaining calories no longer show for breakfast, lunch, dinner, and snacks._
 
 ---
 
+## Tier 208 — Live feedback (2026-12-20)
+
+_Share dishes sheet (meal QR export) shows only dish names; needs weight, calories, macros per dish and meal totals._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1147](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1147) | ⏳ Open | Share dishes sheet: show weight, calories, macros per dish and totals | Today the dialog lists dish names only above the QR. Add per-dish weight / kcal / protein / fat / carbs and a total row (kcal + macros, weight if it fits). QR, Share, Copy link unchanged. Root cause not yet investigated. |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
