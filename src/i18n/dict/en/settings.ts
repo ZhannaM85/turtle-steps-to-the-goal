@@ -247,6 +247,10 @@ export const settings: SettingsDict = {
     catalogFoodImportPlaceholder:
       '{ "nameRu": "…", "caloriesPer100g": 0, "proteinPer100g": 0, "fatPer100g": 0, "carbsPer100g": 0 }',
     catalogFoodImportButton: 'Import foods',
+    catalogFoodImportCopyTemplateLabel: 'Copy JSON template',
+    catalogFoodImportTemplateCopiedLabel: 'Copied',
+    catalogFoodImportTemplateCopiedToastMessage:
+      'JSON template copied to clipboard',
     catalogFoodImportInvalidJson: 'That text is not valid JSON.',
     catalogFoodImportWrongBasis: 'Nutrition has to be per 100 g.',
     catalogFoodImportEmpty: 'No foods to import.',

@@ -274,6 +274,9 @@ export interface SettingsDict {
     catalogFoodImportDescription: string
     catalogFoodImportPlaceholder: string
     catalogFoodImportButton: string
+    catalogFoodImportCopyTemplateLabel: string
+    catalogFoodImportTemplateCopiedLabel: string
+    catalogFoodImportTemplateCopiedToastMessage: string
     catalogFoodImportInvalidJson: string
     catalogFoodImportWrongBasis: string
     catalogFoodImportEmpty: string

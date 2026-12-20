@@ -13,6 +13,7 @@ import { useCatalogFoodImportStore } from '@/stores'
 import { Button } from '@/shared/ui/button'
 import { Label } from '@/shared/ui/label'
 import { Textarea } from '@/shared/ui/textarea'
+import { CopyCatalogFoodImportTemplateButton } from './CopyCatalogFoodImportTemplateButton'
 
 function pasteErrorText(t: Dictionary, error: CatalogFoodPasteError): string {
   if (error === 'wrong-basis') return t.settings.catalogFoodImportWrongBasis
@@ -107,19 +108,22 @@ export function CatalogFoodImportSection({
       <span className="text-sm text-muted-foreground">
         {t.settings.catalogFoodImportDescription}
       </span>
-      <Textarea
-        id={fieldId}
-        aria-label={framed ? undefined : t.settings.catalogFoodImportLabel}
-        value={text}
-        disabled={busy}
-        rows={6}
-        className="min-h-28 font-mono text-xs"
-        placeholder={t.settings.catalogFoodImportPlaceholder}
-        onChange={(event) => {
-          setText(event.target.value)
-          setImportedFoods([])
-        }}
-      />
+      <div className="relative">
+        <Textarea
+          id={fieldId}
+          aria-label={framed ? undefined : t.settings.catalogFoodImportLabel}
+          value={text}
+          disabled={busy}
+          rows={6}
+          className="min-h-28 pr-10 font-mono text-xs"
+          placeholder={t.settings.catalogFoodImportPlaceholder}
+          onChange={(event) => {
+            setText(event.target.value)
+            setImportedFoods([])
+          }}
+        />
+        <CopyCatalogFoodImportTemplateButton />
+      </div>
       <Button
         type="button"
         size="sm"

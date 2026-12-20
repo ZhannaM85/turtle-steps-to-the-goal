@@ -250,6 +250,10 @@ export const settings: SettingsDict = {
     catalogFoodImportPlaceholder:
       '{ "nameRu": "…", "caloriesPer100g": 0, "proteinPer100g": 0, "fatPer100g": 0, "carbsPer100g": 0 }',
     catalogFoodImportButton: 'Импортировать продукты',
+    catalogFoodImportCopyTemplateLabel: 'Скопировать шаблон JSON',
+    catalogFoodImportTemplateCopiedLabel: 'Скопировано',
+    catalogFoodImportTemplateCopiedToastMessage:
+      'Шаблон JSON скопирован в буфер обмена',
     catalogFoodImportInvalidJson: 'Этот текст — не JSON.',
     catalogFoodImportWrongBasis: 'Нужны значения на 100 г.',
     catalogFoodImportEmpty: 'Нет продуктов для импорта.',

@@ -1,7 +1,11 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  CATALOG_FOOD_IMPORT_TEMPLATE_JSON,
+  parseCatalogFoodPaste,
+} from '@/domain/catalogFoodImport'
 import { db } from '@/infrastructure/persistence/indexeddb'
 import { useCatalogFoodImportStore, useLdlImpactStore } from '@/stores'
 import { CatalogFoodImportSection } from './CatalogFoodImportSection'
@@ -44,6 +48,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  vi.restoreAllMocks()
   await db.catalogFoodImports.clear()
   await db.dailyEntries.clear()
 })
@@ -124,5 +129,47 @@ describe('CatalogFoodImportSection (#1015)', () => {
       'That text is not valid JSON.',
     )
     expect(await db.catalogFoodImports.count()).toBe(0)
+  })
+
+  it('copies a parser-valid JSON template from Settings (#1151)', async () => {
+    const writeText = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    render(<CatalogFoodImportSection />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Copy JSON template' }),
+    )
+
+    expect(writeText).toHaveBeenCalledWith(CATALOG_FOOD_IMPORT_TEMPLATE_JSON)
+    const copied = writeText.mock.calls[0]?.[0] as string
+    expect(parseCatalogFoodPaste(copied)).toMatchObject({
+      ok: true,
+      failures: [],
+    })
+    expect(
+      await screen.findByRole('button', { name: 'Copied' }),
+    ).toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'JSON template copied to clipboard',
+    )
+  })
+
+  it('copies the same JSON template from the Add meal paste form (#1151)', async () => {
+    const writeText = vi
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockResolvedValue(undefined)
+    const user = userEvent.setup()
+    render(<CatalogFoodImportSection framed={false} />)
+
+    await user.click(
+      screen.getByRole('button', { name: 'Copy JSON template' }),
+    )
+
+    expect(writeText).toHaveBeenCalledWith(CATALOG_FOOD_IMPORT_TEMPLATE_JSON)
+    expect(
+      await screen.findByRole('button', { name: 'Copied' }),
+    ).toBeInTheDocument()
   })
 })

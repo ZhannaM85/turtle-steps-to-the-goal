@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1114,
+    issue: 1151,
+    date: '2026-12-20T21:16:02.634Z',
+    en: 'Catalog food import now has a copy button that puts a ready-to-edit JSON template on the clipboard.',
+    ru: 'В импорте продуктов в каталог появилась кнопка, которая копирует готовый шаблон JSON.',
+  },
+  {
     version: 1113,
     issue: 1146,
     date: '2026-12-14T15:58:06.680Z',
