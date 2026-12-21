@@ -188,6 +188,16 @@ _Share dishes sheet (meal QR export) shows only dish names; needs weight, calori
 
 ---
 
+## Tier 209 — Live feedback (2026-12-21)
+
+_Day CSV export should include the next morning's weight so yesterday's food can be compared to today's weigh-in._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1152](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1152) | ⏳ Open | Day CSV export: include next-morning weight so yesterday's food can be compared to today's weigh-in | `turtle-steps-daily-log-2026-12-20.csv` has that day's weight (`62.95`) and no next-morning weight. Add the following morning's weight (and change, if Day already shows it) so food can be compared to the next weigh-in. Not yet investigated. |
+
+---
+
 ## Tier 163 — Live feedback (2026-09-15)
 
 _Day КБЖУ / export labels & gating; Day date-nav checkmark; PDF HTML+CSS stack (#905) + diary follow-ups; sticky page tops._
