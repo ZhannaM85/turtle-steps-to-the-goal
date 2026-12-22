@@ -24,7 +24,7 @@ describe('suggestExemplaryDays (#1125)', () => {
   it('picks a filled-in day with calories in band and next weigh-in loss ≥ 200 g', () => {
     const days = [
       logged('2026-03-02', 1800, 3, 80),
-      logged('2026-03-04', 1900),
+      logged('2026-03-04', 1000),
       day('2026-03-09', { weightKg: 79.5 }),
     ]
 
@@ -73,18 +73,24 @@ describe('suggestExemplaryDays (#1125)', () => {
     expect(dates).toContain('2026-03-04')
   })
 
-  it('drops days over the daily calorie target', () => {
+  it('keeps a day over the daily target when the next weigh-in really dropped (#1150)', () => {
     const days = [
-      logged('2026-03-02', 2200, 3, 80),
-      day('2026-03-03', { weightKg: 79.7 }),
+      logged('2026-12-06', 1400, 3, 63.4),
+      day('2026-12-07', { weightKg: 63.2 }),
+      logged('2026-12-17', 2073, 3, 63.65),
+      day('2026-12-18', { weightKg: 62.95 }),
     ]
 
-    expect(
-      suggestExemplaryDays(days, {
-        referenceDate: '2026-03-10',
-        dailyCalorieTargetKcal: 1800,
-      }),
-    ).toEqual([])
+    const candidates = suggestExemplaryDays(days, {
+      referenceDate: '2026-12-21',
+      dailyCalorieTargetKcal: 1425,
+    })
+
+    expect(candidates[0]).toMatchObject({
+      date: '2026-12-17',
+      calories: 2073,
+    })
+    expect(candidates[0]!.weightChangeKg).toBeCloseTo(-0.7)
   })
 
   it('drops an unfinished log that only looks low-calorie', () => {

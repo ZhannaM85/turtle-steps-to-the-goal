@@ -68,7 +68,7 @@ describe('ExemplaryDayLink (#1125)', () => {
     renderLink()
 
     expect(
-      screen.getByRole('link', { name: 'A solid day on target — 2 Mar' }),
+      screen.getByRole('link', { name: 'A day the scale dropped after — 2 Mar' }),
     ).toHaveAttribute('href', '/?date=2026-03-02')
   })
 

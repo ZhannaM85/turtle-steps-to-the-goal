@@ -30,19 +30,17 @@ const MAX_CANDIDATES = 5
 const MIN_LOSS_KG = 0.2
 
 /**
- * Past days with calories in a healthy band (not a crash day, not over the
- * daily target when one is set) whose next weigh-in dropped at least 200 g.
- * The candidate nearest to `referenceDate` is first.
+ * Past days that were not a crash day (calories above a floor) whose next
+ * weigh-in dropped at least 200 g. Days over the daily target still count
+ * when the scale really dropped (#1150). The candidate nearest to
+ * `referenceDate` is first.
  */
 export function suggestExemplaryDays(
   days: readonly ExemplaryDayInput[],
   options: SuggestExemplaryDayOptions,
 ): ExemplaryDayCandidate[] {
   const dismissed = new Set(options.dismissedDates ?? [])
-  const { floor, ceiling } = calorieBandFor(
-    days,
-    options.dailyCalorieTargetKcal,
-  )
+  const floor = calorieFloorFor(days, options.dailyCalorieTargetKcal)
 
   const weighIns = days
     .filter(
@@ -56,7 +54,7 @@ export function suggestExemplaryDays(
   for (const day of days) {
     if (dismissed.has(day.date)) continue
     if (day.mealCount < MIN_MEALS || day.calories === undefined) continue
-    if (day.calories < floor || day.calories > ceiling) continue
+    if (day.calories < floor) continue
 
     const baseline = lastWeighInOnOrBefore(weighIns, day.date)
     const next = firstWeighInAfter(weighIns, day.date)
@@ -111,23 +109,20 @@ function firstWeighInAfter(
   return weighIns.find((weighIn) => weighIn.date > date)
 }
 
-/** At/under the daily target (or the user's typical day), and not a crash. */
-function calorieBandFor(
+/** Minimum calories for a non-crash day: 80% of target, or 75% of a typical day. */
+function calorieFloorFor(
   days: readonly ExemplaryDayInput[],
   dailyCalorieTargetKcal: number | undefined,
-): { floor: number; ceiling: number } {
+): number {
   if (dailyCalorieTargetKcal !== undefined && dailyCalorieTargetKcal > 0) {
-    return {
-      floor: dailyCalorieTargetKcal * 0.8,
-      ceiling: dailyCalorieTargetKcal,
-    }
+    return dailyCalorieTargetKcal * 0.8
   }
   const logged = days
     .filter((day) => day.mealCount >= MIN_MEALS && day.calories !== undefined)
     .map((day) => day.calories!)
   const middle = median(logged)
-  if (middle === undefined) return { floor: 0, ceiling: Number.POSITIVE_INFINITY }
-  return { floor: middle * 0.75, ceiling: middle }
+  if (middle === undefined) return 0
+  return middle * 0.75
 }
 
 function median(values: number[]): number | undefined {

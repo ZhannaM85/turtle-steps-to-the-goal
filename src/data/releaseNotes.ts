@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1115,
+    issue: 1150,
+    date: '2026-12-22T09:03:00.000Z',
+    en: 'The suggested exemplary day can now be a day over your calorie target if your weight still dropped by the next weigh-in.',
+    ru: 'Удачным днём теперь может стать и день сверх нормы калорий, если к следующему взвешиванию вес всё равно снизился.',
+  },
+  {
     version: 1114,
     issue: 1151,
     date: '2026-12-20T21:16:02.634Z',

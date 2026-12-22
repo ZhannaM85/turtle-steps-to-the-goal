@@ -460,7 +460,7 @@ export const dailyEntry: DailyEntryDict = {
     cholesterolReasonLabel: 'Reason (optional)',
     cholesterolReasonPlaceholder: 'Short note',
     exemplaryDaySuggestionLabel: (date) =>
-      `A solid day on target — ${date}`,
+      `A day the scale dropped after — ${date}`,
     exemplaryDayPinnedLabel: (date) => `A day you chose as a reference — ${date}`,
     exemplaryDayChangeLabel: 'Change',
     exemplaryDayUseThisDayLabel: 'Use this day',
@@ -470,7 +470,7 @@ export const dailyEntry: DailyEntryDict = {
     exemplaryDayWeightChangeLabel: (change, unit) => `${change} ${unit}`,
     exemplaryDayHowTooltipLabel: 'How this day is chosen',
     exemplaryDayHowTooltip:
-      'The closest day to this one with at least two meals, calories from 80% up to your daily target (or 75–100% of a typical day), and a next weigh-in at least 200 g lower. Closer days come first, and Change shows up to five.',
+      'The closest day to this one with at least two meals, at least 80% of your daily target (or 75% of a typical day), and a next weigh-in at least 200 g lower — even if calories went over the target. Closer days come first, and Change shows up to five.',
     averageWeightWeekLabel: 'Week',
     averageWeightMonthLabel: 'Month',
     averageWeightYearLabel: 'Year',
