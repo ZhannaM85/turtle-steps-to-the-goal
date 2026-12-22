@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import type { MealItem } from '@/domain/mealItem'
-import { useTranslation } from '@/i18n'
+import { useLocale, useTranslation } from '@/i18n'
+import {
+  formatMacroGrams,
+  macrosSummaryTextCompactWithCalories,
+} from '@/shared/lib/macroDisplay'
 import {
   Dialog,
   DialogContent,
@@ -75,18 +79,65 @@ function ShareFoodSingleBody({ item }: { item: MealItem }) {
   )
 }
 
+type DishNumbers = Pick<
+  MealItem,
+  'lastAmountG' | 'lastAmountKcal' | 'lastProteinG' | 'lastFatG' | 'lastCarbsG'
+>
+
+function sumDefined(values: readonly (number | undefined)[]): number | undefined {
+  const defined = values.filter((value): value is number => value !== undefined)
+  return defined.length === 0
+    ? undefined
+    : defined.reduce((sum, value) => sum + value, 0)
+}
+
+function DishNumbersLine({ numbers }: { numbers: DishNumbers }) {
+  const t = useTranslation()
+  const locale = useLocale()
+  const macros = macrosSummaryTextCompactWithCalories(
+    numbers.lastAmountKcal,
+    numbers.lastProteinG,
+    numbers.lastFatG,
+    numbers.lastCarbsG,
+    locale,
+    t,
+  )
+  const text =
+    numbers.lastAmountG !== undefined
+      ? `${formatMacroGrams(numbers.lastAmountG, locale, t)} · ${macros}`
+      : macros
+  return <span className="text-xs text-muted-foreground">{text}</span>
+}
+
 function ShareFoodBatchBody({ items }: { items: readonly MealItem[] }) {
   const t = useTranslation()
   const payloads = mealItemsToSharedFoodPayloads(items)
   const [shareUrl] = useState(() => buildShareFoodBatchUrl(payloads))
   const names = items.map((item) => item.name).join(', ')
+  const totals: DishNumbers = {
+    lastAmountG: sumDefined(items.map((item) => item.lastAmountG)),
+    lastAmountKcal: sumDefined(items.map((item) => item.lastAmountKcal)),
+    lastProteinG: sumDefined(items.map((item) => item.lastProteinG)),
+    lastFatG: sumDefined(items.map((item) => item.lastFatG)),
+    lastCarbsG: sumDefined(items.map((item) => item.lastCarbsG)),
+  }
 
   return (
     <>
-      <ul className="flex flex-col gap-1 text-sm text-foreground">
+      <ul className="flex flex-col gap-1.5 text-sm text-foreground">
         {items.map((item, index) => (
-          <li key={`${item.id}-${index}`}>{item.name}</li>
+          <li key={`${item.id}-${index}`} className="flex flex-col">
+            <span>{item.name}</span>
+            <DishNumbersLine numbers={item} />
+          </li>
         ))}
+        <li
+          className="flex flex-col border-t border-border pt-1.5 font-medium"
+          data-testid="share-foods-total"
+        >
+          <span>{t.settings.shareFoodsTotalLabel}</span>
+          <DishNumbersLine numbers={totals} />
+        </li>
       </ul>
       <ShareFoodQrPanel
         shareUrl={shareUrl}

@@ -114,6 +114,7 @@ export interface SettingsDict {
     shareFoodsQrAlt: (count: number) => string
     shareFoodsShareTitle: (count: number) => string
     shareFoodsShareText: (names: string) => string
+    shareFoodsTotalLabel: string
     importSharedFoodsDialogTitle: string
     importSharedFoodsDialogDescription: string
     importSharedFoodsAddButton: string

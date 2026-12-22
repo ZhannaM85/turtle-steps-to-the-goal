@@ -104,6 +104,7 @@ export const settings: SettingsDict = {
     shareFoodsShareTitle: (count) => `Foods (${count})`,
     shareFoodsShareText: (names) =>
       `Here are foods from Turtle Steps: ${names}. Open the link to review and add them to your food list.`,
+    shareFoodsTotalLabel: 'Total',
     importSharedFoodsDialogTitle: 'Review shared foods',
     importSharedFoodsDialogDescription:
       'Check the list, then add every food. Foods you already have are updated with these details.',

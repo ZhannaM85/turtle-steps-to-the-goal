@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1117,
+    issue: 1147,
+    date: '2026-12-22T09:09:00.000Z',
+    en: 'Sharing a meal’s foods now shows each dish’s weight, calories, and macros, plus a total.',
+    ru: 'При отправке блюд из приёма пищи теперь видны вес, калории и БЖУ каждого блюда и итог.',
+  },
+  {
     version: 1116,
     issue: 1152,
     date: '2026-12-22T09:06:00.000Z',

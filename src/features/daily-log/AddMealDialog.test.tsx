@@ -466,8 +466,24 @@ describe('AddMealDialog (#454)', () => {
       <ControlledAddMealDialog
         {...defaultProps}
         initialItems={[
-          { id: 'a', name: 'Bread', amountKcal: 94, amountG: 36 },
-          { id: 'b', name: 'Butter', amountKcal: 98, amountG: 13 },
+          {
+            id: 'a',
+            name: 'Bread',
+            amountKcal: 94,
+            amountG: 36,
+            proteinG: 3,
+            fatG: 1,
+            carbsG: 18,
+          },
+          {
+            id: 'b',
+            name: 'Butter',
+            amountKcal: 98,
+            amountG: 13,
+            proteinG: 0,
+            fatG: 11,
+            carbsG: 0,
+          },
         ]}
       />,
     )
@@ -483,6 +499,17 @@ describe('AddMealDialog (#454)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Share foods' })
     expect(within(dialog).getByText('Bread')).toBeInTheDocument()
     expect(within(dialog).getByText('Butter')).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('36g · 94 kcal · P 3g · F 1g · C 18g'),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('13g · 98 kcal · P 0g · F 11g · C 0g'),
+    ).toBeInTheDocument()
+    const total = within(dialog).getByTestId('share-foods-total')
+    expect(within(total).getByText('Total')).toBeInTheDocument()
+    expect(
+      within(total).getByText('49g · 192 kcal · P 3g · F 12g · C 18g'),
+    ).toBeInTheDocument()
     expect(
       within(dialog).getByRole('button', { name: 'Copy link' }),
     ).toBeInTheDocument()
