@@ -52,6 +52,7 @@ export const goal: GoalDict = {
       `Калории по приёмам дают ${sum} ккал, а дневная цель — ${daily} ккал.`,
     mealCalorieTargetsSummary: (breakfast, lunch, snack, dinner) =>
       `Завтрак ${breakfast} · Обед ${lunch} · Перекус ${snack} · Ужин ${dinner}`,
+    mealCalorieTargetsDayLine: (summary) => `Цель по приёмам, ккал: ${summary}`,
     mealCalorieRemainingLabel: (kcal, mealName) =>
       `Ещё ${kcal} на «${mealName}»`,
     mealCalorieOverLabel: (kcal, mealName) =>

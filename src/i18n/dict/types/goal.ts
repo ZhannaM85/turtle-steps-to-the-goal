@@ -50,6 +50,8 @@ export interface GoalDict {
       snack: string,
       dinner: string,
     ) => string
+    /** #1149 — per-meal targets line at the top of Day's meals. */
+    mealCalorieTargetsDayLine: (summary: string) => string
     /** #1136/#1137 — quiet per-meal calorie budget vs target. */
     mealCalorieRemainingLabel: (kcal: string, mealName: string) => string
     mealCalorieOverLabel: (kcal: string, mealName: string) => string

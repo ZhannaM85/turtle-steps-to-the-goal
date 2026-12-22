@@ -2471,4 +2471,44 @@ describe('MealList', () => {
     expect(screen.getByText('180 kcal left for Snack')).toBeInTheDocument()
     useGoalStore.setState({ goal: null, status: 'idle', error: null })
   })
+
+  it('shows the per-meal calorie targets at the top of meals (#1149)', () => {
+    useGoalStore.setState({
+      goal: {
+        id: 'goal-1',
+        targetWeeklyLossKg: 0.5,
+        dailyCalorieTargetKcal: 1438,
+        mealCalorieTargetsKcal: {
+          breakfast: 431,
+          lunch: 503,
+          snack: 216,
+          dinner: 288,
+        },
+        createdAt: '2026-03-01T00:00:00.000Z',
+        updatedAt: '2026-03-01T00:00:00.000Z',
+      },
+      status: 'ready',
+      error: null,
+    })
+    render(
+      <MealList calorieEntries={[]} date="2026-03-01" onChange={vi.fn()} />,
+      { wrapper: MemoryRouter },
+    )
+
+    expect(screen.getByTestId('meal-calorie-targets-line')).toHaveTextContent(
+      'Meal targets, kcal: Breakfast 431 · Lunch 503 · Snack 216 · Dinner 288',
+    )
+    useGoalStore.setState({ goal: null, status: 'idle', error: null })
+  })
+
+  it('omits the per-meal targets line when the goal has none (#1149)', () => {
+    render(
+      <MealList calorieEntries={[]} date="2026-03-01" onChange={vi.fn()} />,
+      { wrapper: MemoryRouter },
+    )
+
+    expect(
+      screen.queryByTestId('meal-calorie-targets-line'),
+    ).not.toBeInTheDocument()
+  })
 })

@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1118,
+    issue: 1149,
+    date: '2026-12-22T09:21:00.000Z',
+    en: 'Your per-meal calorie targets now show at the top of the meals on the Day screen.',
+    ru: 'Цели по калориям для каждого приёма пищи теперь видны над списком приёмов на экране дня.',
+  },
+  {
     version: 1117,
     issue: 1147,
     date: '2026-12-22T09:09:00.000Z',

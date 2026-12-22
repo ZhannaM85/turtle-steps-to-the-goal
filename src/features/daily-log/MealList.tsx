@@ -34,6 +34,7 @@ import {
 } from '@/domain/nutritionFacts'
 import { fastingHoursBetween, gapsSincePreviousMeal, resolveLastMealInstant } from '@/domain/stats'
 import {
+  formatNumber,
   useLocale,
   useTranslation,
   type Dictionary,
@@ -904,6 +905,21 @@ export function MealList({
 
   return (
     <div className="grid min-w-0 max-w-full grid-cols-1 gap-3">
+      {mealCalorieTargetsKcal && (
+        <p
+          className="min-w-0 text-sm tabular-nums text-muted-foreground"
+          data-testid="meal-calorie-targets-line"
+        >
+          {t.goal.mealCalorieTargetsDayLine(
+            t.goal.mealCalorieTargetsSummary(
+              formatNumber(mealCalorieTargetsKcal.breakfast, locale, 0),
+              formatNumber(mealCalorieTargetsKcal.lunch, locale, 0),
+              formatNumber(mealCalorieTargetsKcal.snack, locale, 0),
+              formatNumber(mealCalorieTargetsKcal.dinner, locale, 0),
+            ),
+          )}
+        </p>
+      )}
       {/* #600 — short-lived undo after a meal delete commits; see
        * `deleteMealById`/`undoDeleteMeal` above. */}
       {undoDeletedMeal && (
