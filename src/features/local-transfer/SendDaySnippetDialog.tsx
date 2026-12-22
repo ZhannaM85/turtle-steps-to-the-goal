@@ -1,15 +1,9 @@
 import { useEffect, useState } from 'react'
-import { addDays, format, parseISO } from 'date-fns'
 import { Check, Copy, FileDown, FileText, QrCode, Share2 } from 'lucide-react'
 import type { DailyEntry } from '@/domain/dailyEntry'
 import { BarcodeScannerDialog } from '@/features/daily-log/BarcodeScannerDialog'
-import { buildDailyLogCsv, CSV_BOM } from '@/features/export/exportCsv'
-import { currentAnalysisExportTracking } from '@/features/export/analysisExportTracking'
-import { buildSingleDayPdf } from '@/features/export/buildSingleDayPdf'
-import { openPdfPreview } from '@/features/export/sharePdfFile'
 import { generateQrDataUrl } from '@/features/food-share/generateQrDataUrl'
 import { useLocale, useTranslation } from '@/i18n'
-import { IndexedDbDailyEntryRepository, IndexedDbGoalRepository } from '@/infrastructure/persistence/indexeddb'
 import { Button } from '@/shared/ui/button'
 import {
   Dialog,
@@ -19,14 +13,8 @@ import {
 } from '@/shared/ui/dialog'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
-import {
-  useCustomMetricStore,
-  useEatingReasonTrackingStore,
-  useMealSlotDefaultTimesStore,
-  useProfileStore,
-  useUnitStore,
-} from '@/stores'
 import { classifyShareScan } from './classifyShareScan'
+import { openDayPdf, saveDayCsv } from './dayFileExports'
 import {
   buildDaySnippetUrl,
   dailyEntryToDaySnippet,
@@ -36,8 +24,6 @@ import {
   parseDaySnippetFromText,
 } from './daySnippetPayload'
 import { useDayTransferUiStore } from './dayTransferUiStore'
-
-const dailyEntryRepository = new IndexedDbDailyEntryRepository()
 
 export interface SendDaySnippetDialogProps {
   open: boolean
@@ -160,30 +146,7 @@ function SendDaySnippetBody({
     if (!entry || entry.date !== date) return
     setCsvError(null)
     try {
-      const nextDate = format(addDays(parseISO(date), 1), 'yyyy-MM-dd')
-      const next = await dailyEntryRepository.getByDate(nextDate)
-      const nextMorningWeightByDate: Record<string, number> = {}
-      if (next?.weightKg !== undefined) {
-        nextMorningWeightByDate[date] = next.weightKg
-      }
-      const goals = await new IndexedDbGoalRepository().getAll()
-      const csv = buildDailyLogCsv([entry], t, useProfileStore.getState().sex, {
-        customMetrics: useCustomMetricStore.getState().metrics,
-        customMetricEntries: useCustomMetricStore.getState().entries,
-        mealSlotTimes: useMealSlotDefaultTimesStore.getState().times,
-        eatingReasonLabelOverrides:
-          useEatingReasonTrackingStore.getState().builtinLabelOverrides,
-        nextMorningWeightByDate,
-        tracking: currentAnalysisExportTracking(),
-        goals,
-      })
-      const blob = new Blob([CSV_BOM, csv], { type: 'text/csv' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `turtle-steps-daily-log-${date}.csv`
-      link.click()
-      URL.revokeObjectURL(url)
+      await saveDayCsv(entry, t)
     } catch {
       setCsvError(t.today.sendDaySaveCsvFailed)
     }
@@ -193,21 +156,7 @@ function SendDaySnippetBody({
     if (!entry || entry.date !== date) return
     setPdfError(null)
     try {
-      const pdf = await buildSingleDayPdf(
-        entry,
-        t,
-        locale,
-        useUnitStore.getState().unit,
-        {
-          customMetrics: useCustomMetricStore.getState().metrics,
-          customMetricEntries: useCustomMetricStore.getState().entries,
-          tracking: currentAnalysisExportTracking(),
-          mealSlotTimes: useMealSlotDefaultTimesStore.getState().times,
-          eatingReasonLabelOverrides:
-            useEatingReasonTrackingStore.getState().builtinLabelOverrides,
-        },
-      )
-      openPdfPreview(pdf)
+      await openDayPdf(entry, t, locale)
     } catch {
       setPdfError(t.today.sendDaySavePdfFailed)
     }

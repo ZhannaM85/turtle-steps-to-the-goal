@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1119,
+    issue: 1148,
+    date: '2026-12-22T09:24:00.000Z',
+    en: 'The Day screen has a new Download button to save the selected day as CSV or PDF.',
+    ru: 'На экране дня появилась кнопка «Скачать», чтобы сохранить выбранный день в CSV или PDF.',
+  },
+  {
     version: 1118,
     issue: 1149,
     date: '2026-12-22T09:21:00.000Z',

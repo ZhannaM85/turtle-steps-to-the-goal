@@ -64,6 +64,7 @@ export const today: TodayDict = {
   importDayAddAndReplace: 'Добавить и заменить перечисленное',
   importDayCancel: 'Отмена',
   sendDayLogLabel: 'Отправить или принять запись за день',
+  downloadDayLabel: 'Скачать этот день',
   sendDayDialogTitle: 'Запись за день',
   sendDayDialogDescription:
     'Отправьте весь день в другую копию Turtle Steps или вставьте полученную ссылку.',

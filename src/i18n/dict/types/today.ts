@@ -81,6 +81,7 @@ export interface TodayDict {
   importDayCancel: string
   /** #720 — Day-screen send control (gated by #738). */
   sendDayLogLabel: string
+  downloadDayLabel: string
   sendDayDialogTitle: string
   sendDayDialogDescription: string
   sendDayWholeDayLabel: string

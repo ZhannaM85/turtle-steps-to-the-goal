@@ -31,6 +31,7 @@ import { DailyEntryFormNextMorningWeight } from './DailyEntryFormNextMorningWeig
 import { CompleteDayProjectionDialog } from './CompleteDayProjectionDialog'
 import { DailyEntryFormNightFood } from './DailyEntryFormNightFood'
 import { DailyEntryFormStateProvider } from './DailyEntryFormStateContext'
+import { DayDownloadMenu } from './DayDownloadMenu'
 import { DayKcalStrip } from './DayKcalStrip'
 import { DayKcalStripSlot, DayPinnedFlow, DayPinProvider } from './DaySectionPin'
 import { DailyEntryFormTop } from './DailyEntryFormTop'
@@ -209,18 +210,22 @@ export function TodayScreen() {
             ) : undefined
           }
           overlayAction
+          className={localTransferEnabled ? 'pr-24' : undefined}
           action={
-            localTransferEnabled ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xl"
-                aria-label={t.today.sendDayLogLabel}
-                onClick={() => setSendDayOpen(true)}
-              >
-                <Share2 aria-hidden="true" />
-              </Button>
-            ) : undefined
+            <>
+              <DayDownloadMenu date={date} entry={entry} />
+              {localTransferEnabled ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xl"
+                  aria-label={t.today.sendDayLogLabel}
+                  onClick={() => setSendDayOpen(true)}
+                >
+                  <Share2 aria-hidden="true" />
+                </Button>
+              ) : null}
+            </>
           }
         />
         <TodayDateNav
