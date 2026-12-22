@@ -33,9 +33,9 @@ export interface DailyLogExportExtras {
   /** #766 — display-label overrides for built-in eating reasons. */
   eatingReasonLabelOverrides?: EatingReasonLabelOverrides
   /**
-   * #829 — next calendar day's weight, keyed by the exported day's date.
-   * Consumed only by one-day CSV (`buildDailyLogCsv` / Send day). Do not
-   * pass this on interval Settings exports (CSV/Excel/Markdown).
+   * #829 / #1152 — next calendar day's weight, keyed by the exported day's
+   * date. Consumed only by `buildDailyLogCsv` (Send day and Settings CSV);
+   * Excel/Markdown ignore it.
    */
   nextMorningWeightByDate?: Record<string, number>
   /**

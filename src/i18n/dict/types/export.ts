@@ -308,6 +308,7 @@ export interface ExportXlsxDict {
     weightColumn: string
     /** #829 / #832 / #899 — one-day CSV only; optional next-morning ISO date. */
     nextMorningWeightColumn: (weighInDate?: string) => string
+    nextMorningWeightChangeColumn: string
     caloriesColumn: string
     /** #895 / #896 — daily target beside the matching actual intake column. */
     calorieTargetColumn: string

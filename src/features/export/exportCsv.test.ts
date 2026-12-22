@@ -3,7 +3,7 @@ import type { DailyEntry } from '@/domain/dailyEntry'
 import type { Goal } from '@/domain/goal'
 import { getDictionary } from '@/i18n'
 import type { AnalysisExportTrackingGate } from './dailyLogExport'
-import { buildDailyLogCsv } from './exportCsv'
+import { buildDailyLogCsv, buildNextMorningWeightByDate } from './exportCsv'
 
 const t = getDictionary('en')
 
@@ -430,8 +430,57 @@ describe('buildDailyLogCsv', () => {
     const [header, row] = dailyTable(csv).split('\r\n')
     const cells = row.split(',')
 
-    expect(header.startsWith('Date,Weight (kg),Weight 2026-03-02,')).toBe(true)
+    expect(
+      header.startsWith(
+        'Date,Weight (kg),Weight 2026-03-02,Change by next morning (kg),',
+      ),
+    ).toBe(true)
     expect(cells[2]).toBe('59.95')
+    expect(cells[3]).toBe('0.3')
+  })
+
+  it('adds next-morning weight per row with an undated header on a range CSV (#1152)', () => {
+    const csv = buildDailyLogCsv(
+      [
+        makeEntry({ date: '2026-12-19', weightKg: 63.4 }),
+        makeEntry({ date: '2026-12-20', weightKg: 62.95 }),
+      ],
+      t,
+      undefined,
+      { nextMorningWeightByDate: { '2026-12-19': 62.95, '2026-12-20': 62.7 } },
+    )
+    const [header, first, second] = dailyTable(csv).split('\r\n')
+
+    expect(
+      header.startsWith(
+        'Date,Weight (kg),Next morning weight,Change by next morning (kg),',
+      ),
+    ).toBe(true)
+    expect(first.split(',').slice(2, 4)).toEqual(['62.95', '-0.45'])
+    expect(second.split(',').slice(2, 4)).toEqual(['62.7', '-0.25'])
+  })
+
+  it('looks up the next calendar day across all entries, including after the range (#1152)', () => {
+    const rows = [
+      makeEntry({ date: '2026-12-19', weightKg: 63.4 }),
+      makeEntry({ date: '2026-12-20', weightKg: 62.95 }),
+    ]
+    const all = [
+      ...rows,
+      makeEntry({ date: '2026-12-21', weightKg: 62.7 }),
+      makeEntry({ date: '2026-12-23', weightKg: 62.5 }),
+    ]
+
+    expect(buildNextMorningWeightByDate(rows, all)).toEqual({
+      '2026-12-19': 62.95,
+      '2026-12-20': 62.7,
+    })
+    expect(
+      buildNextMorningWeightByDate(
+        [makeEntry({ date: '2026-12-21', weightKg: 62.7 })],
+        all,
+      ),
+    ).toEqual({})
   })
 
   it('leaves next-morning weight empty when the following day has no weight (#829)', () => {

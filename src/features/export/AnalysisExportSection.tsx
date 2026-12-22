@@ -23,7 +23,11 @@ import {
   ShareCancelledError,
 } from './downloadOrShareFile'
 import { exportAllData } from './exportActions'
-import { buildDailyLogCsv, CSV_BOM } from './exportCsv'
+import {
+  buildDailyLogCsv,
+  buildNextMorningWeightByDate,
+  CSV_BOM,
+} from './exportCsv'
 import {
   resolveExportFileStem,
   type ExportRangePreset,
@@ -172,6 +176,10 @@ export function AnalysisExportSection({ children }: { children?: ReactNode }) {
         mealSlotTimes: mealSlotDefaultTimes,
         eatingReasonLabelOverrides,
         goals: bundle.goals,
+        nextMorningWeightByDate: buildNextMorningWeightByDate(
+          dailyEntries,
+          bundle.dailyEntries,
+        ),
       })
       const blob = new Blob([CSV_BOM, csv], { type: 'text/csv' })
       const fileName = `${resolveExportFileStem(fileStem, periodStart, periodEnd)}.csv`

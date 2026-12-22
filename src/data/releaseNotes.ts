@@ -26,6 +26,13 @@ export interface ReleaseNote {
  */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: 1116,
+    issue: 1152,
+    date: '2026-12-22T09:06:00.000Z',
+    en: 'CSV exports now include the next morning’s weight and how much it changed, so you can compare a day’s food with the weigh-in after it.',
+    ru: 'В CSV-выгрузке теперь есть вес следующим утром и его изменение, чтобы сравнить еду за день со следующим взвешиванием.',
+  },
+  {
     version: 1115,
     issue: 1150,
     date: '2026-12-22T09:03:00.000Z',

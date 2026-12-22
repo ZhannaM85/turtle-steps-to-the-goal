@@ -264,6 +264,7 @@ export const exportXlsx: ExportXlsxDict = {
     weightColumn: 'Вес (кг)',
     nextMorningWeightColumn: (weighInDate) =>
       weighInDate ? `Вес ${weighInDate}` : 'Вес следующим утром',
+    nextMorningWeightChangeColumn: 'Изменение к утру (кг)',
     caloriesColumn: 'Калории (ккал)',
     calorieTargetColumn: 'Цель калорий (ккал)',
     proteinColumn: 'Белки (г)',

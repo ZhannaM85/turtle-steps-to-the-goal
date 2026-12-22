@@ -194,7 +194,7 @@ _Day CSV export should include the next morning's weight so yesterday's food can
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1152](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1152) | ⏳ Open | Day CSV export: include next-morning weight so yesterday's food can be compared to today's weigh-in | `turtle-steps-daily-log-2026-12-20.csv` has that day's weight (`62.95`) and no next-morning weight. Add the following morning's weight (and change, if Day already shows it) so food can be compared to the next weigh-in. Not yet investigated. |
+| [#1152](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1152) | 🔍 Pending validation | Day CSV export: include next-morning weight so yesterday's food can be compared to today's weigh-in | Send day CSV already had a dated next-morning column, but a one-day Settings CSV (same filename) did not. `buildDailyLogCsv` now adds next-morning weight + «Изменение к утру (кг)» on both Send day and Settings CSV (`buildNextMorningWeightByDate` looks up date + 1 across all entries, so the last day of a range still gets it). Range header is undated; one-day header stays `Вес YYYY-MM-DD`. Excel/Markdown unchanged. |
 
 ---
 

@@ -43,10 +43,34 @@ function csvTable(
 }
 
 /**
- * #829 / #832 / #899 — Next Morning Weight column only on one-day CSV when
- * the caller passes `extras.nextMorningWeightByDate` (Send day). Header
- * includes the next calendar date when known. Interval Settings CSV does
- * not pass that map, so Excel/Markdown/range CSV stay unchanged.
+ * #829 / #1152 — next calendar day's weight for each row date, looked up in
+ * `allEntries` (not only the exported rows, so the last day of a range still
+ * gets the morning after it).
+ */
+export function buildNextMorningWeightByDate(
+  rowEntries: readonly DailyEntry[],
+  allEntries: readonly DailyEntry[],
+): Record<string, number> {
+  const weightByDate = new Map<string, number>()
+  for (const entry of allEntries) {
+    if (entry.weightKg !== undefined) weightByDate.set(entry.date, entry.weightKg)
+  }
+  const result: Record<string, number> = {}
+  for (const entry of rowEntries) {
+    const next = weightByDate.get(
+      format(addDays(parseISO(entry.date), 1), 'yyyy-MM-dd'),
+    )
+    if (next !== undefined) result[entry.date] = next
+  }
+  return result
+}
+
+/**
+ * #829 / #832 / #899 / #1152 — Next Morning Weight and its change from the
+ * day's own weight, on CSV only when the caller passes
+ * `extras.nextMorningWeightByDate` (Send day and Settings CSV). A one-day
+ * export dates the header with the next calendar date. Excel/Markdown stay
+ * unchanged.
  */
 function withNextMorningWeightColumn(
   headers: (string | number | boolean | undefined)[],
@@ -61,7 +85,7 @@ function withNextMorningWeightColumn(
   if (extras?.nextMorningWeightByDate === undefined) {
     return [headers, rows]
   }
-  const dayDate = extras.labelDate ?? sortedEntries[0]?.date
+  const dayDate = extras.labelDate
   const weighInDate = dayDate
     ? format(addDays(parseISO(dayDate), 1), 'yyyy-MM-dd')
     : undefined
@@ -70,14 +94,18 @@ function withNextMorningWeightColumn(
       headers[0],
       headers[1],
       t.exportXlsx.nextMorningWeightColumn(weighInDate),
+      t.exportXlsx.nextMorningWeightChangeColumn,
       ...headers.slice(2),
     ],
-    rows.map((row, index) => [
-      row[0],
-      row[1],
-      extras.nextMorningWeightByDate?.[sortedEntries[index]!.date],
-      ...row.slice(2),
-    ]),
+    rows.map((row, index) => {
+      const entry = sortedEntries[index]!
+      const next = extras.nextMorningWeightByDate?.[entry.date]
+      const change =
+        next !== undefined && entry.weightKg !== undefined
+          ? Math.round((next - entry.weightKg) * 100) / 100
+          : undefined
+      return [row[0], row[1], next, change, ...row.slice(2)]
+    }),
   ]
 }
 
