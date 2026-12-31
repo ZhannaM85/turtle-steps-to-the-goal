@@ -1310,3 +1310,13 @@ _Closed rows only. Open / pending items stay in the active file._
 | [#1150](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1150) | ✅ Done | Exemplary day suggestion: allow days with a real next-morning weight drop even when calories exceeded daily target | Confirmed on-device 2026-12-31. Exemplary-day suggestions include a real next-morning weight drop even when calories went over the daily target. |
 | [#1151](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1151) | ✅ Done | Add copy icon for default JSON format in catalog food import | Confirmed on-device 2026-12-31. Catalog food import copies a default JSON template from the paste area. |
 
+---
+
+## Tier 209 — Live feedback (2026-12-21)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1152](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1152) | ✅ Done | Day CSV export: include next-morning weight so yesterday's food can be compared to today's weigh-in | Confirmed on-device 2026-12-31. Day CSV includes next-morning weight so yesterday’s food can be compared to today’s weigh-in. |
+
