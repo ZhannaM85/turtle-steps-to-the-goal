@@ -180,7 +180,6 @@ _Share dishes sheet (meal QR export) shows only dish names; needs weight, calori
 
 | # | Status | Issue | Notes |
 |---|--------|-------|-------|
-| [#1150](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1150) | 🔍 Pending validation | Exemplary day suggestion: allow days with a real next-morning weight drop even when calories exceeded daily target | `suggestExemplaryDays` no longer has an upper calorie ceiling — only the non-crash floor (80% of target / 75% of typical day), `≥ 2` meals, and `≥ 0,2 кг` next-weigh-in drop. Suggestion label, tooltip, and Settings hint (EN/RU) no longer claim «в пределах нормы». |
 | [#1151](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1151) | 🔍 Pending validation | Add copy icon for default JSON format in catalog food import | Copy icon on the JSON paste area in Settings and the Add meal import dialog. Copies a ready-to-edit template with required macros, optional metadata, and LDL fields; checkmark for two seconds. |
 
 ---
