@@ -1306,4 +1306,5 @@ _Closed rows only. Open / pending items stay in the active file._
 |---|--------|-------|-------|
 | [#1147](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1147) | ✅ Done | Share dishes sheet: show weight, calories, macros per dish and totals | Confirmed on-device 2026-12-31. Share dishes sheet lists each dish’s weight, calories, and macros plus a meal total. |
 | [#1148](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1148) | ✅ Done | Day screen: Download button to export the selected day | Confirmed on-device 2026-12-31. Day header Download menu exports the selected day as CSV or PDF. |
+| [#1149](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1149) | ✅ Done | Per-meal calorie targets visible only on the Goal edit screen; show them in view mode too | Confirmed on-device 2026-12-31. Day meals show the current goal’s per-meal calorie targets in view mode. |
 
