@@ -1296,3 +1296,13 @@ _Closed rows only. Open / pending items stay in the active file._
 |---|--------|-------|-------|
 | [#1146](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1146) | ✅ Done | Remaining calories no longer show for breakfast, lunch, dinner, and snacks | Confirmed on-device 2026-12-16. Saving clears a meal name that matches the positional default (Breakfast / Lunch / Dinner / Snack). The remaining line only read the stored name, so those four cards went blank. A blank name now counts as that slot again. |
 
+---
+
+## Tier 208 — Live feedback (2026-12-20)
+
+_Closed rows only. Open / pending items stay in the active file._
+
+| # | Status | Issue | Notes |
+|---|--------|-------|-------|
+| [#1148](https://github.com/ZhannaM85/turtle-steps-to-the-goal/issues/1148) | ✅ Done | Day screen: Download button to export the selected day | Confirmed on-device 2026-12-31. Day header Download menu exports the selected day as CSV or PDF. |
+
